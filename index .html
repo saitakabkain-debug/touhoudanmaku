@@ -1,0 +1,4682 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>東方Project 6作品オマージュ集 - 紅魔郷・妖々夢・風神録・地霊殿・星蓮船・輝針城</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+  body {
+    background: radial-gradient(circle at center, #14070e 0%, #050204 100%);
+    color: #f4ecee;
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "MS PMincho", Georgia, serif;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #game-wrapper {
+    display: flex;
+    background: linear-gradient(135deg, #1f0812 0%, #0e0308 100%);
+    border: 2px solid var(--theme-border, #8a233d);
+    box-shadow: 0 0 45px var(--theme-glow, rgba(220, 20, 60, 0.35)), inset 0 0 25px rgba(0, 0, 0, 0.85);
+    padding: 12px;
+    border-radius: 6px;
+    gap: 14px;
+    max-height: 98vh;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  #canvas-container {
+    position: relative;
+    width: 480px;
+    height: 640px;
+    border: 2px solid var(--theme-accent, #a82846);
+    background: #050205;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.95);
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 480px;
+    height: 640px;
+  }
+  #sidebar {
+    width: 286px;
+    height: 640px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(180deg, rgba(38, 10, 20, 0.78) 0%, rgba(14, 4, 8, 0.92) 100%);
+    border: 1px solid #69182c;
+    padding: 10px 13px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+  .title-crest {
+    text-align: center;
+    border-bottom: 1px solid #7d1d34;
+    padding-bottom: 6px;
+    margin-bottom: 5px;
+  }
+  .title-crest h1 {
+    font-size: 17px;
+    letter-spacing: 2px;
+    color: #ffe4ec;
+    text-shadow: 0 0 10px var(--theme-accent, #ff1e56);
+  }
+  .title-crest .sub {
+    font-size: 9.5px;
+    color: #d48c9e;
+    letter-spacing: 0.8px;
+    margin-top: 2px;
+  }
+  .stat-block {
+    background: rgba(15, 3, 7, 0.68);
+    border: 1px solid #4f1120;
+    border-radius: 4px;
+    padding: 5px 9px;
+    margin-bottom: 5px;
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 2px 0;
+  }
+  .stat-label {
+    color: #d69aa8;
+    font-weight: bold;
+    font-size: 11px;
+  }
+  .stat-val {
+    font-family: "Courier New", monospace;
+    font-weight: bold;
+    font-size: 13.5px;
+    color: #fff;
+  }
+  .stars-life {
+    color: #ff4d79;
+    letter-spacing: 1px;
+    text-shadow: 0 0 6px #ff1e56;
+  }
+  .gauge-wrap {
+    margin-top: 3px;
+  }
+  .gauge-bar-bg {
+    width: 100%;
+    height: 10px;
+    background: #1a060c;
+    border: 1px solid #6e1c32;
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+  }
+  .gauge-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #1d63dc 0%, #38bdf8 60%, #e0f2fe 100%);
+    transition: width 0.08s linear;
+  }
+  .gauge-bar-fill.ready {
+    background: linear-gradient(90deg, #f59e0b 0%, #fde047 50%, #ffffff 100%);
+    box-shadow: 0 0 12px #fde047;
+  }
+  .mechanic-badge {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 4px;
+    padding: 5px 8px;
+    margin-bottom: 5px;
+    font-size: 10.5px;
+  }
+  .btn-mini {
+    background: #4a1020;
+    color: #ffe5ec;
+    border: 1px solid #9e2a47;
+    padding: 4px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 11px;
+    transition: 0.15s;
+  }
+  .btn-mini:hover {
+    background: #7d1d34;
+    border-color: #ff758f;
+  }
+  .btn-side-action {
+    width: 100%;
+    padding: 5px;
+    font-size: 11.5px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    background: linear-gradient(180deg, #591326 0%, #330914 100%);
+    border: 1px solid #b83253;
+    color: #ffe5ec;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-bottom: 4px;
+  }
+  .btn-side-action:hover {
+    filter: brightness(1.18);
+  }
+  .controls-box {
+    font-size: 10px;
+    color: #e0b8c2;
+    line-height: 1.4;
+    background: rgba(15, 3, 7, 0.6);
+    border: 1px solid #4a1020;
+    padding: 5px 8px;
+    border-radius: 4px;
+  }
+  .controls-box kbd {
+    background: #3a0d19;
+    border: 1px solid #8a233d;
+    padding: 0px 4px;
+    border-radius: 3px;
+    font-family: monospace;
+    color: #fff;
+    font-size: 9.5px;
+  }
+
+  /* Overlay Screens */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 2, 5, 0.94);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 14px;
+    text-align: center;
+    z-index: 20;
+  }
+  .overlay.hidden {
+    display: none;
+  }
+  .overlay h2 {
+    font-size: 22px;
+    color: #ffccd5;
+    text-shadow: 0 0 14px var(--theme-accent, #ff1e56);
+    margin-bottom: 2px;
+    letter-spacing: 2px;
+  }
+  .overlay .tagline {
+    font-size: 10.5px;
+    color: #d48c9e;
+    margin-bottom: 8px;
+  }
+
+  /* Work Selection Grid (6 Works) */
+  .work-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    width: 100%;
+    margin-bottom: 10px;
+  }
+  .work-card {
+    border-radius: 6px;
+    padding: 7px 8px;
+    cursor: pointer;
+    text-align: left;
+    border: 2px solid rgba(255, 255, 255, 0.16);
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .work-card:hover {
+    transform: translateY(-2px);
+  }
+  .work-card .th-num {
+    font-size: 9px;
+    font-family: monospace;
+    opacity: 0.85;
+    letter-spacing: 0.5px;
+  }
+  .work-card h3 {
+    font-size: 15px;
+    margin: 1px 0;
+    letter-spacing: 1px;
+  }
+  .work-card .en-sub {
+    font-size: 8.5px;
+    font-style: italic;
+    opacity: 0.85;
+    margin-bottom: 3px;
+  }
+  .work-card .boss-info {
+    font-size: 9.5px;
+    line-height: 1.28;
+    color: #f8fafc;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 3px 5px;
+    border-radius: 4px;
+  }
+  .work-koumakyou {
+    background: linear-gradient(145deg, #4c0519 0%, #1f040b 100%);
+    border-color: #f43f5e;
+  }
+  .work-koumakyou:hover { box-shadow: 0 0 16px rgba(244, 63, 94, 0.65); }
+
+  .work-youyoumu {
+    background: linear-gradient(145deg, #4a1536 0%, #1e0a24 100%);
+    border-color: #f472b6;
+  }
+  .work-youyoumu:hover { box-shadow: 0 0 16px rgba(244, 114, 182, 0.65); }
+
+  .work-fuujinroku {
+    background: linear-gradient(145deg, #422006 0%, #142615 100%);
+    border-color: #f59e0b;
+  }
+  .work-fuujinroku:hover { box-shadow: 0 0 16px rgba(245, 158, 11, 0.65); }
+
+  .work-chireiden {
+    background: linear-gradient(145deg, #064e3b 0%, #2b0909 100%);
+    border-color: #10b981;
+  }
+  .work-chireiden:hover { box-shadow: 0 0 16px rgba(16, 185, 129, 0.65); }
+
+  .work-seirensen {
+    background: linear-gradient(145deg, #4c1d95 0%, #14532d 100%);
+    border-color: #c084fc;
+  }
+  .work-seirensen:hover { box-shadow: 0 0 16px rgba(192, 132, 252, 0.65); }
+
+  .work-kishinjou {
+    background: linear-gradient(145deg, #1e3a8a 0%, #312e81 100%);
+    border-color: #60a5fa;
+  }
+  .work-kishinjou:hover { box-shadow: 0 0 16px rgba(96, 165, 250, 0.65); }
+
+  /* 特大「満身創痍」スタイル */
+  .manshin-soui {
+    font-size: 74px;
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: 6px;
+    color: #ff1e56;
+    text-shadow:
+      0 0 12px #ff0033,
+      0 0 28px #99001f,
+      3px 4px 0px #1a0005;
+    margin: 8px 0 6px 0;
+    white-space: nowrap;
+  }
+
+  .char-cards {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 10px;
+  }
+  .char-card {
+    flex: 1;
+    background: rgba(45, 10, 20, 0.78);
+    border: 2px solid #63172b;
+    border-radius: 6px;
+    padding: 9px 7px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .char-card.selected {
+    border-color: #ff4d79;
+    background: rgba(95, 20, 40, 0.92);
+    box-shadow: 0 0 15px rgba(255, 77, 121, 0.5);
+    transform: translateY(-2px);
+  }
+  .char-card h4 {
+    font-size: 14px;
+    margin-bottom: 3px;
+  }
+  .char-card p {
+    font-size: 10.5px;
+    color: #ebd0d7;
+    line-height: 1.35;
+  }
+  .diff-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .diff-btn {
+    padding: 5px 8px;
+    font-size: 10.5px;
+    font-weight: bold;
+    border-radius: 4px;
+    border: 1px solid #6e1c32;
+    background: #24070e;
+    color: #d69aa8;
+    cursor: pointer;
+  }
+  .diff-btn.selected {
+    background: #9e2a47;
+    color: #fff;
+    border-color: #ffb3c6;
+    box-shadow: 0 0 8px #ff4d79;
+  }
+  .diff-btn[data-diff="BEGINNER"].selected {
+    background: #0284c7;
+    border-color: #7dd3fc;
+    box-shadow: 0 0 10px #38bdf8;
+  }
+  .beginner-info {
+    font-size: 10.5px;
+    color: #7dd3fc;
+    background: rgba(2, 132, 199, 0.18);
+    border: 1px solid #0284c7;
+    border-radius: 4px;
+    padding: 5px 8px;
+    margin-bottom: 10px;
+    width: 100%;
+    line-height: 1.35;
+  }
+  .btn-start {
+    background: linear-gradient(180deg, #d91e48 0%, #8a0e29 100%);
+    color: #fff;
+    border: 1px solid #ff8fa3;
+    padding: 8px 24px;
+    font-size: 14.5px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    border-radius: 5px;
+    cursor: pointer;
+    box-shadow: 0 0 18px rgba(255, 30, 86, 0.6);
+    transition: 0.15s;
+  }
+  .btn-start:hover {
+    transform: scale(1.04);
+    filter: brightness(1.12);
+  }
+  .btn-sub {
+    background: #330b16;
+    color: #ffccd5;
+    border: 1px solid #8a233d;
+    padding: 7px 12px;
+    font-size: 11.5px;
+    font-weight: bold;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .btn-sub:hover {
+    background: #5c1327;
+  }
+
+  /* Best Score Table Modal */
+  #bestScoreOverlay {
+    z-index: 38;
+    justify-content: flex-start;
+    padding-top: 14px;
+    overflow-y: auto;
+  }
+  .best-table-wrap {
+    width: 100%;
+    max-height: 495px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+    padding-right: 2px;
+  }
+  .score-work-card {
+    background: rgba(28, 7, 14, 0.92);
+    border: 1px solid #7d1d34;
+    border-radius: 6px;
+    padding: 7px 10px;
+    margin-bottom: 8px;
+    text-align: left;
+  }
+  .score-work-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #5c1427;
+    padding-bottom: 3px;
+    margin-bottom: 4px;
+  }
+  .score-work-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: #fde047;
+    letter-spacing: 1px;
+  }
+  .score-label-tag {
+    font-size: 10px;
+    color: #fda4af;
+    font-family: monospace;
+  }
+  .score-diff-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    padding: 2px 4px;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.07);
+  }
+  .score-diff-line:last-child {
+    border-bottom: none;
+  }
+  .score-diff-name {
+    font-weight: bold;
+    color: #fbcfe8;
+    width: 95px;
+  }
+  .score-diff-val {
+    font-family: "Courier New", monospace;
+    font-weight: bold;
+    font-size: 13.5px;
+    color: #38bdf8;
+    letter-spacing: 1px;
+  }
+
+  /* Settings Modal */
+  #settingsOverlay {
+    z-index: 40;
+    justify-content: flex-start;
+    padding-top: 22px;
+    overflow-y: auto;
+  }
+  .settings-section {
+    width: 100%;
+    background: rgba(30, 7, 14, 0.9);
+    border: 1px solid #7d1d34;
+    border-radius: 6px;
+    padding: 9px 11px;
+    margin-bottom: 9px;
+    text-align: left;
+  }
+  .settings-section h3 {
+    font-size: 12px;
+    color: #fde047;
+    border-bottom: 1px solid #5c1427;
+    padding-bottom: 3px;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+  .set-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 5px 0;
+    font-size: 11.5px;
+  }
+  .key-btn {
+    min-width: 125px;
+    background: #1a050b;
+    color: #38bdf8;
+    border: 1px solid #0284c7;
+    padding: 4px 7px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 10.5px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .key-btn.listening {
+    background: #b45309;
+    color: #fff;
+    border-color: #fde047;
+    animation: pulseKey 0.7s infinite alternate;
+  }
+  @keyframes pulseKey {
+    from { opacity: 0.7; }
+    to { opacity: 1.0; }
+  }
+  .toggle-pill {
+    padding: 3px 11px;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 11px;
+    cursor: pointer;
+    border: 1px solid #8a233d;
+    background: #24070e;
+    color: #9ca3af;
+  }
+  .toggle-pill.on {
+    background: #15803d;
+    border-color: #4ade80;
+    color: #fff;
+  }
+  input[type="file"] {
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div id="game-wrapper">
+  <div id="canvas-container">
+    <canvas id="gameCanvas" width="480" height="640"></canvas>
+
+    <!-- 1) WORK SELECTION OVERLAY (6 WORKS) -->
+    <div id="workSelectOverlay" class="overlay">
+      <h2>東方Project 幻想郷弾幕録</h2>
+      <div class="tagline">遊ぶ作品を選択してください（全6作品 1～6面＋Extra 完全収録）</div>
+
+      <div class="work-grid">
+        <div class="work-card work-koumakyou" onclick="selectWork('koumakyou')">
+          <div class="th-num">TH06 // 紅霧異変</div>
+          <h3 style="color:#fda4af;">東方紅魔郷</h3>
+          <div class="en-sub">Embodiment of Scarlet Devil</div>
+          <div class="boss-info">
+            6面：レミリア / Ex：フランドール<br>
+            <span style="color:#fde047;">紅霧の夜＆高速連射</span>
+          </div>
+        </div>
+
+        <div class="work-card work-youyoumu" onclick="selectWork('youyoumu')">
+          <div class="th-num">TH07 // 春雪異変</div>
+          <h3 style="color:#f9a8d4;">東方妖々夢</h3>
+          <div class="en-sub">Perfect Cherry Blossom</div>
+          <div class="boss-info">
+            6面：西行寺 幽々子 / Ex：八雲 藍<br>
+            <span style="color:#f472b6;">桜点「森羅結界」展開</span>
+          </div>
+        </div>
+
+        <div class="work-card work-fuujinroku" onclick="selectWork('fuujinroku')">
+          <div class="th-num">TH10 // 信仰異変</div>
+          <h3 style="color:#fcd34d;">東方風神録</h3>
+          <div class="en-sub">Mountain of Faith</div>
+          <div class="boss-info">
+            6面：八坂 神奈子 / Ex：洩矢 諏訪子<br>
+            <span style="color:#fbbf24;">信仰ゲージ＆霊撃強化</span>
+          </div>
+        </div>
+
+        <div class="work-card work-chireiden" onclick="selectWork('chireiden')">
+          <div class="th-num">TH11 // 間欠泉異変</div>
+          <h3 style="color:#6ee7b7;">東方地霊殿</h3>
+          <div class="en-sub">Subterranean Animism</div>
+          <div class="boss-info">
+            6面：霊烏路 空 / Ex：古明地 こいし<br>
+            <span style="color:#34d399;">地底交信＆核熱弾幕</span>
+          </div>
+        </div>
+
+        <div class="work-card work-seirensen" onclick="selectWork('seirensen')">
+          <div class="th-num">TH12 // 未確認幻想飛行少女</div>
+          <h3 style="color:#e9d5ff;">東方星蓮船</h3>
+          <div class="en-sub">Undefined Fantastic Object</div>
+          <div class="boss-info">
+            6面：聖 白蓮 / Ex：封獣 ぬえ<br>
+            <span style="color:#c084fc;">飛翔円盤＆法力弾幕</span>
+          </div>
+        </div>
+
+        <div class="work-card work-kishinjou" onclick="selectWork('kishinjou')">
+          <div class="th-num">TH14 // 異変の道具の逆襲</div>
+          <h3 style="color:#93c5fd;">東方輝針城</h3>
+          <div class="en-sub">Double Dealing Character</div>
+          <div class="boss-info">
+            6面：少名 針妙丸 / Ex：堀川 雷鼓<br>
+            <span style="color:#60a5fa;">万宝槌の魔力＆逆さ城</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;">
+        <button class="btn-sub" onclick="openBestScoreTable()">🏆 自己ベスト表</button>
+        <button class="btn-sub" onclick="openTotalScoreTable()">📊 スコア合計表</button>
+        <button class="btn-sub" onclick="openSettings()">⚙ 設定 (音声・キー)</button>
+      </div>
+    </div>
+
+    <!-- 2) CHARACTER & DIFFICULTY TITLE OVERLAY -->
+    <div id="titleOverlay" class="overlay hidden">
+      <h2 id="selectedWorkTitle">東方紅魔郷</h2>
+      <div class="tagline" id="selectedWorkSub">～ Embodiment of Scarlet Devil ～</div>
+
+      <div class="char-cards">
+        <div class="char-card selected" id="cardReimu" onclick="selectChar('reimu')">
+          <h4 style="color:#ff758f;">博麗 霊夢</h4>
+          <p id="reimuDesc"><strong>紅白の陰陽玉</strong><br>通常：本体札ショット<br>低速：前方展開＆封魔針<br>スペル：霊符「夢想封印」</p>
+        </div>
+        <div class="char-card" id="cardMarisa" onclick="selectChar('marisa')">
+          <h4 style="color:#fde047;">霧雨 魔理沙</h4>
+          <p id="marisaDesc"><strong>ミニ八卦炉</strong><br>通常：本体スターショット<br>低速：前方展開＆レーザー<br>スペル：恋符「マスタースパーク」</p>
+        </div>
+      </div>
+
+      <div class="diff-row">
+        <button class="diff-btn" data-diff="BEGINNER" onclick="selectDiff('BEGINNER')">初心者向け</button>
+        <button class="diff-btn" data-diff="EASY" onclick="selectDiff('EASY')">EASY</button>
+        <button class="diff-btn selected" data-diff="NORMAL" onclick="selectDiff('NORMAL')">NORMAL</button>
+        <button class="diff-btn" data-diff="HARD" onclick="selectDiff('HARD')">HARD</button>
+        <button class="diff-btn" data-diff="LUNATIC" onclick="selectDiff('LUNATIC')">LUNATIC</button>
+      </div>
+
+      <div id="beginnerNotice" class="beginner-info" style="display:none;">
+        <strong>【初心者向けモード適用中】</strong><br>
+        ① 初期残機 5 ② 当たり判定の核を常時くっきり表示 ③ 自動追尾誘導弾<br>
+        <span style="color:#fda4af;">※制約：獲得スコアが半分（0.5倍）になります</span>
+      </div>
+
+      <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap; justify-content:center;">
+        <button class="btn-start" onclick="startGame()">GAME START</button>
+        <button class="btn-sub" onclick="openBestScoreTable()">🏆 自己ベスト表</button>
+        <button class="btn-sub" onclick="openTotalScoreTable()">📊 合計表</button>
+        <button class="btn-sub" onclick="openSettings()">⚙ 設定</button>
+        <button class="btn-sub" onclick="backToWorkSelect()">◀ 作品選択</button>
+      </div>
+    </div>
+
+    <!-- 3) BEST SCORE TABLE OVERLAY (自己ベスト表) -->
+    <div id="bestScoreOverlay" class="overlay hidden">
+      <h2>🏆 自己ベスト表</h2>
+      <div class="tagline">作品・難易度ごとの最高スコア記録</div>
+
+      <div class="best-table-wrap" id="bestScoreList"></div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="btn-start" onclick="closeBestScoreTable()">閉じる</button>
+      </div>
+    </div>
+
+    <!-- 3-B) TOTAL SCORE TABLE OVERLAY (スコア合計表) -->
+    <div id="totalScoreOverlay" class="overlay hidden" style="z-index:39; justify-content:flex-start; padding-top:14px; overflow-y:auto;">
+      <h2>📊 スコア合計表</h2>
+      <div class="tagline">作品別・難易度別の自己ベスト合計スコア</div>
+
+      <div class="best-table-wrap" id="totalScoreList"></div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="btn-start" onclick="closeTotalScoreTable()">閉じる</button>
+      </div>
+    </div>
+
+    <!-- 4) SETTINGS OVERLAY -->
+    <div id="settingsOverlay" class="overlay hidden">
+      <h2>設定 (SETTINGS)</h2>
+      <div class="tagline">カスタム音声・キーコンフィグ・BGM/SE切替</div>
+
+      <div class="settings-section">
+        <h3>カスタム効果音</h3>
+        <div class="set-row">
+          <span>被弾音: <strong id="setHitSeName" style="color:#fff;">デフォルト(ピチューン)</strong></span>
+          <div>
+            <button class="btn-mini" onclick="document.getElementById('hitSeInput').click()">選択</button>
+            <button class="btn-mini" onclick="soundEngine.playPichuun(true)">試聴</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <span>スペルカード音: <strong id="setSpellSeName" style="color:#fff;">デフォルト(スペル発動)</strong></span>
+          <div>
+            <button class="btn-mini" onclick="document.getElementById('spellSeInput').click()">選択</button>
+            <button class="btn-mini" onclick="soundEngine.playSpell(true)">試聴</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>キースイッチ（クリック後、割り当てたいキーを押下）</h3>
+        <div class="set-row">
+          <span>移動</span>
+          <button class="key-btn" id="bindMoveBtn" onclick="startKeyBind('move')">矢印キー (↑↓←→)</button>
+        </div>
+        <div class="set-row">
+          <span>攻撃 (ショット)</span>
+          <button class="key-btn" id="bindShotBtn" onclick="startKeyBind('shot')">Space / KeyZ</button>
+        </div>
+        <div class="set-row">
+          <span>スペカ (スペルカード)</span>
+          <button class="key-btn" id="bindSpellBtn" onclick="startKeyBind('spell')">KeyX</button>
+        </div>
+        <div class="set-row">
+          <span>低速移動</span>
+          <button class="key-btn" id="bindFocusBtn" onclick="startKeyBind('focus')">ShiftLeft</button>
+        </div>
+        <div style="text-align:right; margin-top:4px;">
+          <button class="btn-mini" onclick="resetKeyBindings()">初期キーに戻す</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>オーディオ切替</h3>
+        <div class="set-row">
+          <span>BGM</span>
+          <button class="toggle-pill on" id="toggleBgmPill" onclick="toggleSettingAudio('bgm')">入 (ON)</button>
+        </div>
+        <div class="set-row">
+          <span>SE (効果音)</span>
+          <button class="toggle-pill on" id="toggleSePill" onclick="toggleSettingAudio('se')">入 (ON)</button>
+        </div>
+      </div>
+
+      <button class="btn-start" onclick="closeSettings()">閉じる</button>
+    </div>
+
+    <!-- 5) PAUSE / GAMEOVER / CLEAR OVERLAY -->
+    <div id="stateOverlay" class="overlay hidden">
+      <h2 id="stateTitle">GAME OVER</h2>
+      <div id="stateBigBanner" class="manshin-soui" style="display:none;">満身創痍</div>
+      <div class="tagline" id="stateSub">異変は解決しなかった……</div>
+      <div id="stateScore" style="font-size:17px; margin-bottom:18px; color:#fde047; font-family:monospace;"></div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;">
+        <button class="btn-start" id="statePrimaryBtn" onclick="handleStatePrimary()">RETRY</button>
+        <button class="btn-sub" onclick="openBestScoreTable()">🏆 自己ベスト表</button>
+        <button class="btn-sub" onclick="openTotalScoreTable()">📊 合計表</button>
+        <button class="btn-sub" onclick="openSettings()">⚙ 設定</button>
+        <button class="btn-sub" onclick="backToWorkSelect()">作品選択へ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Sidebar -->
+  <div id="sidebar">
+    <div>
+      <div class="title-crest">
+        <h1 id="sideWorkTitle">東方紅魔郷</h1>
+        <div class="sub" id="sideWorkSub">EMBODIMENT OF SCARLET DEVIL</div>
+      </div>
+
+      <div class="stat-block">
+        <div class="stat-row">
+          <span class="stat-label">MODE</span>
+          <span class="stat-val" id="uiDiff" style="color:#ff758f;">NORMAL</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">STAGE</span>
+          <span class="stat-val" id="uiStage" style="color:#fde047;">STAGE 1</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">BEST SCORE</span>
+          <span class="stat-val" id="uiHiScore">000000000</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">SCORE</span>
+          <span class="stat-val" id="uiScore">000000000</span>
+        </div>
+      </div>
+
+      <div class="stat-block">
+        <div class="stat-row">
+          <span class="stat-label">PLAYER</span>
+          <span class="stat-val stars-life" id="uiLives">★★★</span>
+        </div>
+        <div class="gauge-wrap">
+          <div class="stat-row" style="margin-bottom:2px;">
+            <span class="stat-label">SPELL GAUGE</span>
+            <span class="stat-val" id="uiSpellPct" style="font-size:12.5px; color:#38bdf8;">0%</span>
+          </div>
+          <div class="gauge-bar-bg">
+            <div class="gauge-bar-fill" id="uiSpellBar"></div>
+          </div>
+          <div style="font-size:9px; color:#a87985; margin-top:2px; text-align:right;">
+            雑魚撃破 +2% / ボス撃破 +10% / 100%で発動
+          </div>
+        </div>
+      </div>
+
+      <div class="mechanic-badge" id="workMechanicBox">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="color:#fde047; font-weight:bold;" id="mechTitle">紅霧濃度</span>
+          <span style="font-family:monospace; color:#fff;" id="mechVal">100%</span>
+        </div>
+        <div style="font-size:9px; color:#d48c9e; margin-top:2px;" id="mechDesc">紅魔館の主が放つ深紅の霧</div>
+      </div>
+
+      <div class="stat-block">
+        <div class="stat-row">
+          <span class="stat-label">POWER</span>
+          <span class="stat-val" id="uiPower" style="color:#fb7185;">1.00 / 4.00</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">GRAZE</span>
+          <span class="stat-val" id="uiGraze">0</span>
+        </div>
+      </div>
+
+      <button class="btn-side-action" onclick="openBestScoreTable()">🏆 自己ベスト表を開く</button>
+      <button class="btn-side-action" onclick="openTotalScoreTable()">📊 スコア合計表を開く</button>
+      <button class="btn-side-action" onclick="openSettings()">⚙ 設定メニューを開く</button>
+    </div>
+
+    <div class="controls-box" id="sideControlsBox">
+      <div>移動 ： <kbd id="dispMove">矢印キー</kbd></div>
+      <div>低速 ： <kbd id="dispFocus">Shift</kbd>（オプション展開）</div>
+      <div>攻撃 ： <kbd id="dispShot">Space / Z</kbd></div>
+      <div>スペカ ： <kbd id="dispSpell">X</kbd>（100%時）</div>
+      <div>ポーズ ： <kbd>P</kbd> / <kbd>Esc</kbd></div>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="hitSeInput" accept="audio/*">
+<input type="file" id="spellSeInput" accept="audio/*">
+
+<script>
+// ============================================================================
+// 1. WEB AUDIO SYNTHESIZER (6-WORK ZUN-TRUMPET SCALES & PATTERNS)
+// ============================================================================
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.bgmEnabled = true;
+    this.seEnabled = true;
+    this.bgmTimer = null;
+    this.bgmStep = 0;
+    this.currentWork = 'koumakyou';
+    this.currentStage = 1;
+    this.isBoss = false;
+    this.customHitBuffer = null;
+    this.customSpellBuffer = null;
+  }
+
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  async loadCustomFile(file, type) {
+    this.init();
+    try {
+      const arrayBuf = await file.arrayBuffer();
+      const audioBuf = await this.ctx.decodeAudioData(arrayBuf);
+      if (type === 'hit') {
+        this.customHitBuffer = audioBuf;
+        document.getElementById('setHitSeName').textContent = file.name;
+        this.playPichuun(true);
+      } else {
+        this.customSpellBuffer = audioBuf;
+        document.getElementById('setSpellSeName').textContent = file.name;
+        this.playSpell(true);
+      }
+    } catch (e) {
+      alert('音声ファイルの読み込みに失敗しました: ' + e.message);
+    }
+  }
+
+  playBuffer(buffer, gainVal = 0.85) {
+    if (!this.ctx || !buffer) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    const gain = this.ctx.createGain();
+    gain.gain.value = gainVal;
+    src.connect(gain);
+    gain.connect(this.ctx.destination);
+    src.start(0);
+  }
+
+  playPichuun(forcePreview = false) {
+    if (!this.seEnabled && !forcePreview) return;
+    this.init();
+    if (this.customHitBuffer) {
+      this.playBuffer(this.customHitBuffer, 0.9);
+      return;
+    }
+    const now = this.ctx.currentTime;
+    const osc1 = this.ctx.createOscillator();
+    const osc2 = this.ctx.createOscillator();
+    const gain1 = this.ctx.createGain();
+    osc1.type = 'sawtooth';
+    osc2.type = 'sine';
+    osc1.frequency.setValueAtTime(2600, now);
+    osc1.frequency.exponentialRampToValueAtTime(220, now + 0.45);
+    osc2.frequency.setValueAtTime(3400, now);
+    osc2.frequency.exponentialRampToValueAtTime(140, now + 0.45);
+    gain1.gain.setValueAtTime(0.32, now);
+    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+    osc1.connect(gain1);
+    osc2.connect(gain1);
+    gain1.connect(this.ctx.destination);
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + 0.5);
+    osc2.stop(now + 0.5);
+
+    const voiceOsc = this.ctx.createOscillator();
+    voiceOsc.type = 'sawtooth';
+    voiceOsc.frequency.setValueAtTime(640, now + 0.04);
+    voiceOsc.frequency.linearRampToValueAtTime(860, now + 0.14);
+    voiceOsc.frequency.exponentialRampToValueAtTime(510, now + 0.58);
+    const f1 = this.ctx.createBiquadFilter();
+    f1.type = 'bandpass';
+    f1.frequency.setValueAtTime(950, now + 0.04);
+    f1.Q.value = 5.5;
+    const f2 = this.ctx.createBiquadFilter();
+    f2.type = 'bandpass';
+    f2.frequency.setValueAtTime(2450, now + 0.04);
+    f2.Q.value = 6.0;
+    const vGain = this.ctx.createGain();
+    vGain.gain.setValueAtTime(0.001, now);
+    vGain.gain.linearRampToValueAtTime(0.38, now + 0.08);
+    vGain.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+    voiceOsc.connect(f1);
+    voiceOsc.connect(f2);
+    f1.connect(vGain);
+    f2.connect(vGain);
+    vGain.connect(this.ctx.destination);
+    voiceOsc.start(now + 0.03);
+    voiceOsc.stop(now + 0.65);
+
+    this.playNoise(0.45, 900, 0.28);
+  }
+
+  playSpell(forcePreview = false) {
+    if (!this.seEnabled && !forcePreview) return;
+    this.init();
+    if (this.customSpellBuffer) {
+      this.playBuffer(this.customSpellBuffer, 0.95);
+      return;
+    }
+    const now = this.ctx.currentTime;
+    const charge = this.ctx.createOscillator();
+    const cGain = this.ctx.createGain();
+    charge.type = 'triangle';
+    charge.frequency.setValueAtTime(900, now);
+    charge.frequency.exponentialRampToValueAtTime(3600, now + 0.16);
+    charge.frequency.exponentialRampToValueAtTime(1400, now + 0.32);
+    cGain.gain.setValueAtTime(0.35, now);
+    cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+    charge.connect(cGain);
+    cGain.connect(this.ctx.destination);
+    charge.start(now);
+    charge.stop(now + 0.36);
+
+    const boom = this.ctx.createOscillator();
+    const bGain = this.ctx.createGain();
+    boom.type = 'sine';
+    boom.frequency.setValueAtTime(160, now + 0.05);
+    boom.frequency.exponentialRampToValueAtTime(28, now + 0.95);
+    bGain.gain.setValueAtTime(0.55, now + 0.05);
+    bGain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+    boom.connect(bGain);
+    bGain.connect(this.ctx.destination);
+    boom.start(now + 0.05);
+    boom.stop(now + 1.05);
+
+    this.playNoise(0.95, 650, 0.36);
+  }
+
+  playNoise(duration, cutoff, volume) {
+    if (!this.ctx) return;
+    const sampleRate = this.ctx.sampleRate;
+    const length = Math.floor(sampleRate * duration);
+    const buffer = this.ctx.createBuffer(1, length, sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * 0.45));
+    }
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = cutoff;
+    const gain = this.ctx.createGain();
+    gain.gain.value = volume;
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    src.start();
+  }
+
+  playShoot() {
+    if (!this.seEnabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(880, now);
+    osc.frequency.exponentialRampToValueAtTime(320, now + 0.045);
+    gain.gain.setValueAtTime(0.032, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.05);
+  }
+
+  playEnemyHit() {
+    if (!this.seEnabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(240, now);
+    osc.frequency.exponentialRampToValueAtTime(110, now + 0.035);
+    gain.gain.setValueAtTime(0.035, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.04);
+  }
+
+  playEnemyKill() {
+    if (!this.seEnabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(420, now);
+    osc.frequency.exponentialRampToValueAtTime(75, now + 0.16);
+    gain.gain.setValueAtTime(0.1, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.18);
+  }
+
+  playItem() {
+    if (!this.seEnabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(1046, now);
+    osc.frequency.setValueAtTime(1318, now + 0.04);
+    gain.gain.setValueAtTime(0.055, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.1);
+  }
+
+  playGraze() {
+    if (!this.seEnabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(2200, now);
+    gain.gain.setValueAtTime(0.022, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.03);
+  }
+
+  startBgm(workId = 'koumakyou', stage = 1, isBoss = false) {
+    this.init();
+    this.currentWork = workId;
+    this.currentStage = stage;
+    this.isBoss = isBoss;
+    this.stopBgm();
+    if (!this.bgmEnabled) return;
+
+    const workScales = {
+      koumakyou: [293.66, 329.63, 349.23, 440.00, 466.16, 587.33, 659.25, 698.46],
+      youyoumu:  [329.63, 369.99, 392.00, 493.88, 523.25, 659.25, 739.99, 783.99],
+      fuujinroku:[261.63, 293.66, 349.23, 392.00, 440.00, 523.25, 587.33, 698.46],
+      chireiden: [311.13, 349.23, 369.99, 466.16, 493.88, 622.25, 698.46, 739.99],
+      kaeizuka:  [349.23, 392.00, 440.00, 523.25, 587.33, 698.46, 783.99, 880.00],
+      kishinjou: [293.66, 349.23, 392.00, 440.00, 523.25, 587.33, 698.46, 783.99]
+    };
+
+    const patterns = {
+      koumakyou: [0, 3, 4, 3, 5, 4, 3, 2, 0, 3, 5, 7, 6, 5, 4, 3],
+      youyoumu:  [0, 2, 4, 5, 7, 5, 4, 2, 3, 4, 5, 7, 6, 4, 3, 2],
+      fuujinroku:[0, 2, 3, 4, 5, 4, 3, 2, 0, 4, 5, 7, 5, 4, 2, 0],
+      chireiden: [0, 4, 3, 4, 6, 4, 3, 1, 0, 4, 6, 7, 6, 4, 3, 2],
+      kaeizuka:  [0, 2, 4, 5, 4, 2, 1, 0, 2, 4, 6, 7, 6, 4, 3, 2],
+      kishinjou: [0, 3, 5, 7, 5, 3, 2, 0, 1, 3, 5, 7, 6, 5, 3, 1]
+    };
+
+    const tempoMs = isBoss ? 120 : 142;
+    this.bgmStep = 0;
+
+    this.bgmTimer = setInterval(() => {
+      if (!this.bgmEnabled || !this.ctx || game.paused || game.state !== 'PLAYING') return;
+      const sc = workScales[this.currentWork] || workScales.koumakyou;
+      const pat = patterns[this.currentWork] || patterns.koumakyou;
+      const shift = (this.currentStage - 1) % 3;
+      const idx = (pat[this.bgmStep % pat.length] + shift) % sc.length;
+      const freq = sc[idx] * (this.isBoss ? 1.0 : 0.9438);
+      const now = this.ctx.currentTime;
+
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = ['youyoumu', 'seirensen'].includes(this.currentWork) ? 'triangle' : 'sawtooth';
+      osc.frequency.setValueAtTime(freq, now);
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(2400, now);
+
+      gain.gain.setValueAtTime(0.032, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + (tempoMs / 1000) * 0.92);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + (tempoMs / 1000) * 0.95);
+
+      if (this.bgmStep % 2 === 0) {
+        const bass = this.ctx.createOscillator();
+        const bGain = this.ctx.createGain();
+        bass.type = 'triangle';
+        bass.frequency.setValueAtTime(sc[0] * 0.5, now);
+        bGain.gain.setValueAtTime(0.045, now);
+        bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        bass.connect(bGain);
+        bGain.connect(this.ctx.destination);
+        bass.start(now);
+        bass.stop(now + 0.24);
+      }
+      this.bgmStep++;
+    }, tempoMs);
+  }
+
+  stopBgm() {
+    if (this.bgmTimer) {
+      clearInterval(this.bgmTimer);
+      this.bgmTimer = null;
+    }
+  }
+}
+
+const soundEngine = new SoundEngine();
+
+document.getElementById('hitSeInput').addEventListener('change', (e) => {
+  if (e.target.files[0]) soundEngine.loadCustomFile(e.target.files[0], 'hit');
+});
+document.getElementById('spellSeInput').addEventListener('change', (e) => {
+  if (e.target.files[0]) soundEngine.loadCustomFile(e.target.files[0], 'spell');
+});
+
+// ============================================================================
+// 2. COMPLETE 6-WORK DATABASE (紅魔郷・妖々夢・風神録・地霊殿・花映塚・輝針城)
+// ============================================================================
+const WORKS_DB = {
+  koumakyou: {
+    id: 'koumakyou',
+    title: '東方紅魔郷',
+    subtitle: '～ the Embodiment of Scarlet Devil.',
+    enShort: 'EMBODIMENT OF SCARLET DEVIL',
+    themeBorder: '#8a233d',
+    themeAccent: '#ff1e56',
+    themeGlow: 'rgba(220, 20, 60, 0.38)',
+    bgEffect: 'scarlet_mist',
+    mechTitle: '紅霧濃度 (SCARLET MIST)',
+    mechDesc: '紅魔館の主が幻想郷を覆う真紅の霧',
+    reimuDesc: '<strong>紅白の陰陽玉</strong><br>通常：本体札ショット<br>低速：前方展開＆封魔針<br>スペル：霊符「夢想封印」',
+    marisaDesc: '<strong>ミニ八卦炉</strong><br>通常：本体スターショット<br>低速：前方展開＆レーザー<br>スペル：恋符「マスタースパーク」',
+    stages: [
+      {
+        num: 1, name: 'STAGE 1', subtitle: '夢幻夜行絵巻 ～ Mystic Night',
+        bgTop: '#0b1026', bgBot: '#1d1438', accent: '#60a5fa',
+        boss: {
+          id: 'rumia', name: 'ルーミア', title: '宵闇の妖怪',
+          color: '#facc15', dress: '#1f2937', hair: '#fef08a',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 2600, type: 'normal_ring' },
+            { name: '月符「ムーンライトレイ」', isSpell: true, hp: 3800, type: 'spiral4' },
+            { name: '夜符「ナイトバード」', isSpell: true, hp: 4600, type: 'aimed_fan' }
+          ]
+        }
+      },
+      {
+        num: 2, name: 'STAGE 2', subtitle: '湖上の氷精 ～ Ice Fairy',
+        bgTop: '#082032', bgBot: '#164e63', accent: '#38bdf8',
+        boss: {
+          id: 'cirno', name: 'チルノ', title: '湖上の氷精',
+          color: '#38bdf8', dress: '#2563eb', hair: '#7dd3fc',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 3200, type: 'normal_ring' },
+            { name: '氷符「アイシクルフォール」', isSpell: true, hp: 4800, type: 'icicle' },
+            { name: '凍符「パーフェクトフリーズ」', isSpell: true, hp: 5600, type: 'freeze' }
+          ]
+        }
+      },
+      {
+        num: 3, name: 'STAGE 3', subtitle: '紅色の境 ～ Scarlet Gate',
+        bgTop: '#240b15', bgBot: '#4c1124', accent: '#fb7185',
+        boss: {
+          id: 'meiling', name: '紅 美鈴', title: '華人小娘',
+          color: '#f43f5e', dress: '#15803d', hair: '#dc2626',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 3900, type: 'normal_ring' },
+            { name: '彩符「彩光風鈴」', isSpell: true, hp: 5800, type: 'rainbow' },
+            { name: '華符「セラギネラ9」', isSpell: true, hp: 6800, type: 'flower9' }
+          ]
+        }
+      },
+      {
+        num: 4, name: 'STAGE 4', subtitle: '暗闇の館 ～ Great Library',
+        bgTop: '#1a0b2e', bgBot: '#3b155e', accent: '#c084fc',
+        boss: {
+          id: 'patchouli', name: 'パチュリー・ノーレッジ', title: '知識と日陰の少女',
+          color: '#a855f7', dress: '#f3e8ff', hair: '#c084fc',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 4600, type: 'normal_ring' },
+            { name: '火水木金土符「賢者の石」', isSpell: true, hp: 7000, type: 'elements' },
+            { name: '日符「ロイヤルフレア」', isSpell: true, hp: 8000, type: 'royalflare' }
+          ]
+        }
+      },
+      {
+        num: 5, name: 'STAGE 5', subtitle: '紅い月に瀟洒な従者を',
+        bgTop: '#181828', bgBot: '#312e59', accent: '#94a3b8',
+        boss: {
+          id: 'sakuya', name: '十六夜 咲夜', title: '紅魔館のメイド',
+          color: '#94a3b8', dress: '#1e3a8a', hair: '#e2e8f0',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 5400, type: 'normal_ring' },
+            { name: '奇術「ミスディレクション」', isSpell: true, hp: 8200, type: 'knives' },
+            { name: '幻世「ザ・ワールド」', isSpell: true, hp: 9400, type: 'theworld' }
+          ]
+        }
+      },
+      {
+        num: 6, name: 'STAGE 6', subtitle: 'エリュシオンに血の雨',
+        bgTop: '#2b050b', bgBot: '#6b0f1a', accent: '#ff1e56',
+        boss: {
+          id: 'remilia', name: 'レミリア・スカーレット', title: '永遠に紅い幼き月',
+          color: '#ff1e56', dress: '#fbcfe8', hair: '#93c5fd',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 6200, type: 'normal_ring' },
+            { name: '神槍「スピア・ザ・グングニル」', isSpell: true, hp: 9200, type: 'gungnir' },
+            { name: '紅符「スカーレットマイスタ」', isSpell: true, hp: 10500, type: 'meister' },
+            { name: '「レッドマジック」', isSpell: true, hp: 12000, type: 'redmagic' }
+          ]
+        }
+      },
+      {
+        num: 7, name: 'EXTRA STAGE', subtitle: '魔法少女達の百年祭',
+        bgTop: '#1f0409', bgBot: '#4a0814', accent: '#fde047',
+        boss: {
+          id: 'flandre', name: 'フランドール・スカーレット', title: '悪魔の妹',
+          color: '#fde047', dress: '#dc2626', hair: '#fef08a',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 7000, type: 'normal_ring' },
+            { name: '禁忌「クランベリートラップ」', isSpell: true, hp: 9800, type: 'cranberry' },
+            { name: '禁忌「レーヴァテイン」', isSpell: true, hp: 11200, type: 'laevateinn' },
+            { name: '禁忌「フォーオブアカインド」', isSpell: true, hp: 12500, type: 'fourofakind' },
+            { name: 'QED「495年の波紋」', isSpell: true, hp: 14800, type: 'qed495' }
+          ]
+        }
+      }
+    ]
+  },
+
+  youyoumu: {
+    id: 'youyoumu',
+    title: '東方妖々夢',
+    subtitle: '～ Perfect Cherry Blossom.',
+    enShort: 'PERFECT CHERRY BLOSSOM',
+    themeBorder: '#be185d',
+    themeAccent: '#f472b6',
+    themeGlow: 'rgba(244, 114, 182, 0.38)',
+    bgEffect: 'sakura',
+    mechTitle: '森羅結界 (CHERRY BORDER)',
+    mechDesc: 'グレイズ＆撃破で結界展開（1回被弾無効＆弾消し）',
+    reimuDesc: '<strong>紅白の陰陽玉</strong><br>通常：本体札ショット<br>低速：前方展開＆封魔針<br>スペル：霊符「夢想封印・散」',
+    marisaDesc: '<strong>ミニ八卦炉</strong><br>通常：本体スターショット<br>低速：前方展開＆レーザー<br>スペル：魔符「スターダストレヴァリエ」',
+    stages: [
+      {
+        num: 1, name: 'STAGE 1', subtitle: '白銀の春 ～ White Silver Spring',
+        bgTop: '#1e1b38', bgBot: '#3b2d5e', accent: '#e0f2fe',
+        boss: {
+          id: 'letty', name: 'レティ・ホワイトロック', title: '冬の忘れ物',
+          color: '#bae6fd', dress: '#1e1b4b', hair: '#e9d5ff',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 2700, type: 'normal_ring' },
+            { name: '寒符「リンガリングコールド」', isSpell: true, hp: 3900, type: 'freeze' },
+            { name: '冬符「フラワーウィザラウェイ」', isSpell: true, hp: 4700, type: 'spiral4' }
+          ]
+        }
+      },
+      {
+        num: 2, name: 'STAGE 2', subtitle: 'マヨヒガの黒猫 ～ Lost Village',
+        bgTop: '#24142c', bgBot: '#4c1d4b', accent: '#fb923c',
+        boss: {
+          id: 'chen', name: '橙 (チェン)', title: '凶兆の黒猫',
+          color: '#fb923c', dress: '#dc2626', hair: '#451a03',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 3300, type: 'normal_ring' },
+            { name: '仙符「鳳凰卵」', isSpell: true, hp: 4900, type: 'aimed_fan' },
+            { name: '鬼神「鳴動毘沙門天」', isSpell: true, hp: 5800, type: 'rainbow' }
+          ]
+        }
+      },
+      {
+        num: 3, name: 'STAGE 3', subtitle: '人形達の眠る街 ～ Doll Maker',
+        bgTop: '#172554', bgBot: '#312e81', accent: '#fde047',
+        boss: {
+          id: 'alice', name: 'アリス・マーガトロイド', title: '七色の人形遣い',
+          color: '#fde047', dress: '#1d4ed8', hair: '#fef08a',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 4000, type: 'normal_ring' },
+            { name: '蒼符「博愛の仏蘭西人形」', isSpell: true, hp: 6000, type: 'elements' },
+            { name: '紅符「紅毛和蘭人形」', isSpell: true, hp: 7000, type: 'flower9' }
+          ]
+        }
+      },
+      {
+        num: 4, name: 'STAGE 4', subtitle: '雲の上の桜花結界 ～ Sky Sanctuary',
+        bgTop: '#31102f', bgBot: '#6b2158', accent: '#f472b6',
+        boss: {
+          id: 'prismriver', name: 'ルナサ・プリズムリバー', title: '騒霊ヴァイオリニスト',
+          color: '#e879f9', dress: '#1f2937', hair: '#fde047',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 4800, type: 'normal_ring' },
+            { name: '弦奏「グァルネリ・デル・ジェス」', isSpell: true, hp: 7200, type: 'rainbow' },
+            { name: '大合葬「霊車コンチェルトグロッソ」', isSpell: true, hp: 8200, type: 'royalflare' }
+          ]
+        }
+      },
+      {
+        num: 5, name: 'STAGE 5', subtitle: '白玉楼階段の幻闘 ～ Phantom Blade',
+        bgTop: '#0f292e', bgBot: '#1e4e59', accent: '#6ee7b7',
+        boss: {
+          id: 'youmu', name: '魂魄 妖夢', title: '半分幻の庭師',
+          color: '#6ee7b7', dress: '#065f46', hair: '#f8fafc',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 5600, type: 'normal_ring' },
+            { name: '幽鬼剣「妖童餓鬼の断食」', isSpell: true, hp: 8400, type: 'knives' },
+            { name: '人鬼「未来永劫斬」', isSpell: true, hp: 9600, type: 'theworld' }
+          ]
+        }
+      },
+      {
+        num: 6, name: 'STAGE 6', subtitle: 'さくらさくら ～ Japanize Dream',
+        bgTop: '#3b0724', bgBot: '#831843', accent: '#fbcfe8',
+        boss: {
+          id: 'yuyuko', name: '西行寺 幽々子', title: '華胥の亡霊',
+          color: '#f472b6', dress: '#fbcfe8', hair: '#f9a8d4',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 6400, type: 'normal_ring' },
+            { name: '亡郷「亡我郷 -宿罪-」', isSpell: true, hp: 9400, type: 'flower9' },
+            { name: '死蝶「華胥の永眠」', isSpell: true, hp: 10800, type: 'meister' },
+            { name: '「反魂蝶 -八分咲-」', isSpell: true, hp: 12600, type: 'redmagic' }
+          ]
+        }
+      },
+      {
+        num: 7, name: 'EXTRA STAGE', subtitle: '妖怪獣の幻 ～ Shikigami',
+        bgTop: '#1e1b4b', bgBot: '#4338ca', accent: '#fde047',
+        boss: {
+          id: 'ran', name: '八雲 藍', title: 'すきま妖怪の式',
+          color: '#fde047', dress: '#2563eb', hair: '#fef08a',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 7200, type: 'normal_ring' },
+            { name: '式神「仙狐思念」', isSpell: true, hp: 10000, type: 'cranberry' },
+            { name: '式神「十二神将の宴」', isSpell: true, hp: 11500, type: 'elements' },
+            { name: '式輝「プリンセス天狐 -Illusion-」', isSpell: true, hp: 13000, type: 'fourofakind' },
+            { name: '「狐狗狸さんの契約」', isSpell: true, hp: 15200, type: 'qed495' }
+          ]
+        }
+      }
+    ]
+  },
+
+  fuujinroku: {
+    id: 'fuujinroku',
+    title: '東方風神録',
+    subtitle: '～ Mountain of Faith.',
+    enShort: 'MOUNTAIN OF FAITH',
+    themeBorder: '#d97706',
+    themeAccent: '#fbbf24',
+    themeGlow: 'rgba(245, 158, 11, 0.38)',
+    bgEffect: 'autumn_leaves',
+    mechTitle: '信仰ゲージ (FAITH)',
+    mechDesc: '高い信仰心により得点アイテム価値＆霊撃威力が上昇',
+    reimuDesc: '<strong>誘導装備＆前方集中</strong><br>通常：本体札ショット<br>低速：前方展開＆封魔針<br>スペル：霊符「夢想封印」',
+    marisaDesc: '<strong>高威力レーザー装備</strong><br>通常：本体スターショット<br>低速：前方展開＆レーザー<br>スペル：恋符「マスタースパーク」',
+    stages: [
+      {
+        num: 1, name: 'STAGE 1', subtitle: '八百万の秋神 ～ Autumn God',
+        bgTop: '#361508', bgBot: '#6b270e', accent: '#fb923c',
+        boss: {
+          id: 'minoriko', name: '秋 穣子', title: '豊穣と稔りの象徴',
+          color: '#fb923c', dress: '#b91c1c', hair: '#fde047',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 2700, type: 'normal_ring' },
+            { name: '秋符「オータムスカイ」', isSpell: true, hp: 3900, type: 'spiral4' },
+            { name: '豊作「穀物神の約束」', isSpell: true, hp: 4700, type: 'aimed_fan' }
+          ]
+        }
+      },
+      {
+        num: 2, name: 'STAGE 2', subtitle: '秘神流し雛 ～ Misfortune God',
+        bgTop: '#162c22', bgBot: '#294f3e', accent: '#34d399',
+        boss: {
+          id: 'hina', name: '鍵山 雛', title: '秘神流し雛',
+          color: '#34d399', dress: '#065f46', hair: '#10b981',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 3300, type: 'normal_ring' },
+            { name: '厄符「バッドフォーチュン」', isSpell: true, hp: 4900, type: 'flower9' },
+            { name: '創符「ペインフロー」', isSpell: true, hp: 5800, type: 'rainbow' }
+          ]
+        }
+      },
+      {
+        num: 3, name: 'STAGE 3', subtitle: '妖怪の山・玄武の沢 ～ Kappa Tech',
+        bgTop: '#082f49', bgBot: '#0c4a6e', accent: '#38bdf8',
+        boss: {
+          id: 'nitori', name: '河城 にとり', title: '超妖怪弾頭',
+          color: '#38bdf8', dress: '#0284c7', hair: '#60a5fa',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 4000, type: 'normal_ring' },
+            { name: '光学「オプティカルカモフラージュ」', isSpell: true, hp: 6000, type: 'icicle' },
+            { name: '水符「河童のポロロッカ」', isSpell: true, hp: 7000, type: 'elements' }
+          ]
+        }
+      },
+      {
+        num: 4, name: 'STAGE 4', subtitle: '九天の滝 ～ Tengu Journalist',
+        bgTop: '#29150b', bgBot: '#572814', accent: '#f87171',
+        boss: {
+          id: 'aya', name: '射命丸 文', title: '伝統の幻想ブン屋',
+          color: '#f87171', dress: '#111827', hair: '#1f2937',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 4800, type: 'normal_ring' },
+            { name: '旋符「紅葉扇風」', isSpell: true, hp: 7200, type: 'knives' },
+            { name: '「幻想風靡」', isSpell: true, hp: 8200, type: 'gungnir' }
+          ]
+        }
+      },
+      {
+        num: 5, name: 'STAGE 5', subtitle: '守矢の風祝 ～ Miracle Maiden',
+        bgTop: '#064e3b', bgBot: '#047857', accent: '#6ee7b7',
+        boss: {
+          id: 'sanae', name: '東風谷 早苗', title: '祀られる風の人間',
+          color: '#4ade80', dress: '#ffffff', hair: '#86efac',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 5600, type: 'normal_ring' },
+            { name: '秘術「グレイソーマタージ」', isSpell: true, hp: 8400, type: 'elements' },
+            { name: '開海「海が割れる日」', isSpell: true, hp: 9600, type: 'royalflare' }
+          ]
+        }
+      },
+      {
+        num: 6, name: 'STAGE 6', subtitle: '神さびた古戦場 ～ Suwa Foughten Field',
+        bgTop: '#2e1005', bgBot: '#7c2d12', accent: '#fde047',
+        boss: {
+          id: 'kanako', name: '八坂 神奈子', title: '山坂と湖の権化',
+          color: '#fbbf24', dress: '#1e3a8a', hair: '#818cf8',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 6400, type: 'normal_ring' },
+            { name: '神祭「エクスパンデッド・オンバシラ」', isSpell: true, hp: 9500, type: 'gungnir' },
+            { name: '天流「お天水の奇跡」', isSpell: true, hp: 10900, type: 'meister' },
+            { name: '「マウンテン・オブ・フェイス」', isSpell: true, hp: 12800, type: 'redmagic' }
+          ]
+        }
+      },
+      {
+        num: 7, name: 'EXTRA STAGE', subtitle: '明日ハレの日、ケの昨日',
+        bgTop: '#142615', bgBot: '#365314', accent: '#fde047',
+        boss: {
+          id: 'suwako', name: '洩矢 諏訪子', title: '土着神の頂点',
+          color: '#fde047', dress: '#4338ca', hair: '#fef08a',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 7200, type: 'normal_ring' },
+            { name: '開宴「二拝二拍一拝」', isSpell: true, hp: 10100, type: 'cranberry' },
+            { name: '土着神「ケロちゃん風雨に負けず」', isSpell: true, hp: 11600, type: 'freeze' },
+            { name: '源符「厭い川の翡翠」', isSpell: true, hp: 13200, type: 'fourofakind' },
+            { name: '「ミシャグジさま」', isSpell: true, hp: 15400, type: 'qed495' }
+          ]
+        }
+      }
+    ]
+  },
+
+  chireiden: {
+    id: 'chireiden',
+    title: '東方地霊殿',
+    subtitle: '～ Subterranean Animism.',
+    enShort: 'SUBTERRANEAN ANIMISM',
+    themeBorder: '#059669',
+    themeAccent: '#10b981',
+    themeGlow: 'rgba(16, 185, 129, 0.38)',
+    bgEffect: 'subterranean',
+    mechTitle: '地底交信強度 (COMM)',
+    mechDesc: 'グレイズ＆撃破で交信強度が上昇しスコア倍率アップ',
+    reimuDesc: '<strong>紫・萃香・文 支援装備</strong><br>通常：本体札ショット<br>低速：前方展開＆封魔針<br>スペル：霊符「夢想封印」',
+    marisaDesc: '<strong>アリス・パチュリー・にとり 支援</strong><br>通常：本体スターショット<br>低速：前方展開＆レーザー<br>スペル：恋符「マスタースパーク」',
+    stages: [
+      {
+        num: 1, name: 'STAGE 1', subtitle: '地底の縦穴 ～ Deep Vertical Shaft',
+        bgTop: '#1c1917', bgBot: '#292524', accent: '#a8a29e',
+        boss: {
+          id: 'yamame', name: '黒谷 ヤマメ', title: '暗い洞窟の明るい網',
+          color: '#facc15', dress: '#78350f', hair: '#fde047',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 2800, type: 'normal_ring' },
+            { name: '罠符「キャプチャーウェブ」', isSpell: true, hp: 4000, type: 'spiral4' },
+            { name: '瘴符「フィルドミアズマ」', isSpell: true, hp: 4800, type: 'aimed_fan' }
+          ]
+        }
+      },
+      {
+        num: 2, name: 'STAGE 2', subtitle: '地底都市の最深部 ～ Jealousy Bridge',
+        bgTop: '#062c22', bgBot: '#0f4c3a', accent: '#34d399',
+        boss: {
+          id: 'parsee', name: '水橋 パルスィ', title: '地殻の下の嫉妬心',
+          color: '#34d399', dress: '#047857', hair: '#fef08a',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 3400, type: 'normal_ring' },
+            { name: '嫉妬「緑色の目をした見えない怪物」', isSpell: true, hp: 5000, type: 'freeze' },
+            { name: '怨恨「丑の刻参り」', isSpell: true, hp: 5900, type: 'knives' }
+          ]
+        }
+      },
+      {
+        num: 3, name: 'STAGE 3', subtitle: '旧都の鬼 ～ Old Capital',
+        bgTop: '#2e1012', bgBot: '#5c191d', accent: '#fb7185',
+        boss: {
+          id: 'yuugi', name: '星熊 勇儀', title: '語られる怪力乱神',
+          color: '#fb7185', dress: '#1e3a8a', hair: '#fde047',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 4200, type: 'normal_ring' },
+            { name: '鬼符「怪力乱神」', isSpell: true, hp: 6200, type: 'royalflare' },
+            { name: '四天王奥義「三歩必殺」', isSpell: true, hp: 7200, type: 'gungnir' }
+          ]
+        }
+      },
+      {
+        num: 4, name: 'STAGE 4', subtitle: '地霊殿 ～ Palace of the Earth Spirits',
+        bgTop: '#2e1038', bgBot: '#581c6b', accent: '#f472b6',
+        boss: {
+          id: 'satori', name: '古明地 さとり', title: '怨霊も恐れ怯む少女',
+          color: '#f472b6', dress: '#38bdf8', hair: '#f9a8d4',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 5000, type: 'normal_ring' },
+            { name: '想起「テリブルスーヴニール」', isSpell: true, hp: 7400, type: 'elements' },
+            { name: '想起「二重黒死蝶」', isSpell: true, hp: 8500, type: 'flower9' }
+          ]
+        }
+      },
+      {
+        num: 5, name: 'STAGE 5', subtitle: '灼熱地獄跡 ～ Blazing Hell',
+        bgTop: '#3b0707', bgBot: '#7f1d1d', accent: '#fb923c',
+        boss: {
+          id: 'orin', name: '火焔猫 燐 (お燐)', title: '地獄の輪禍',
+          color: '#fb923c', dress: '#111827', hair: '#dc2626',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 5800, type: 'normal_ring' },
+            { name: '猫符「キャッツウォーク」', isSpell: true, hp: 8600, type: 'rainbow' },
+            { name: '呪精「ゾンビフェアリー」', isSpell: true, hp: 9800, type: 'meister' }
+          ]
+        }
+      },
+      {
+        num: 6, name: 'STAGE 6', subtitle: '業火マントル ～ Nuclear Fusion',
+        bgTop: '#450a0a', bgBot: '#991b1b', accent: '#fde047',
+        boss: {
+          id: 'utsuho', name: '霊烏路 空 (お空)', title: '熱かい悩む神の火',
+          color: '#fde047', dress: '#064e3b', hair: '#1f2937',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 6800, type: 'normal_ring' },
+            { name: '核熱「ニュークリアフュージョン」', isSpell: true, hp: 9800, type: 'royalflare' },
+            { name: '爆符「メガフレア」', isSpell: true, hp: 11200, type: 'laevateinn' },
+            { name: '「サブタレイニアンサン」', isSpell: true, hp: 13500, type: 'redmagic' }
+          ]
+        }
+      },
+      {
+        num: 7, name: 'EXTRA STAGE', subtitle: 'ハルトマンの妖怪少女',
+        bgTop: '#062c22', bgBot: '#1e1b4b', accent: '#6ee7b7',
+        boss: {
+          id: 'koishi', name: '古明地 こいし', title: '閉じた恋の瞳',
+          color: '#6ee7b7', dress: '#fde047', hair: '#86efac',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 7500, type: 'normal_ring' },
+            { name: '表象「夢枕にご先祖総立ち」', isSpell: true, hp: 10400, type: 'cranberry' },
+            { name: '本能「イドの解放」', isSpell: true, hp: 11800, type: 'fourofakind' },
+            { name: '抑制「スーパーエゴ」', isSpell: true, hp: 13400, type: 'flower9' },
+            { name: '「サブタレイニアンローズ」', isSpell: true, hp: 15800, type: 'qed495' }
+          ]
+        }
+      }
+    ]
+  },
+
+  // --------------------------------------------------------------------------
+  // TH12: 東方星蓮船 (Undefined Fantastic Object)
+  // --------------------------------------------------------------------------
+  seirensen: {
+    id: 'seirensen',
+    title: '東方星蓮船',
+    subtitle: '～ Undefined Fantastic Object.',
+    enShort: 'UNDEFINED FANTASTIC OBJECT',
+    themeBorder: '#9333ea',
+    themeAccent: '#c084fc',
+    themeGlow: 'rgba(192, 132, 252, 0.38)',
+    bgEffect: 'ufo_aura',
+    mechTitle: '飛翔円盤共鳴 (UFO RESONANCE)',
+    mechDesc: '法力と円盤の共鳴度。グレイズ＆撃破で高まり得点効率が上昇',
+    reimuDesc: '<strong>博麗の巫女・陰陽法力</strong><br>通常：本体札ショット<br>低速：前方展開＆封魔針<br>スペル：霊符「夢想封印」',
+    marisaDesc: '<strong>普通の魔法使い・星辰法力</strong><br>通常：本体スターショット<br>低速：前方展開＆レーザー<br>スペル：恋符「マスタースパーク」',
+    stages: [
+      {
+        num: 1, name: 'STAGE 1', subtitle: '宙を舞うUFO ～ Flying Fantastica',
+        bgTop: '#1e1b4b', bgBot: '#312e81', accent: '#38bdf8',
+        boss: {
+          id: 'nazrin', name: 'ナズーリン', title: 'ダウジングする小さな妖怪',
+          color: '#38bdf8', dress: '#1e293b', hair: '#e2e8f0',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 2800, type: 'normal_ring' },
+            { name: '棒符「ナズーリンペンデュラム」', isSpell: true, hp: 4100, type: 'spiral4' },
+            { name: '捜符「ゴールドダウザー」', isSpell: true, hp: 4900, type: 'aimed_fan' }
+          ]
+        }
+      },
+      {
+        num: 2, name: 'STAGE 2', subtitle: '夜の海を泳ぐ船 ～ Night Route',
+        bgTop: '#082f49', bgBot: '#1e3a8a', accent: '#60a5fa',
+        boss: {
+          id: 'kogasa', name: '多々良 小傘', title: '忘れられた傘の妖怪',
+          color: '#c084fc', dress: '#4338ca', hair: '#c084fc',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 3400, type: 'normal_ring' },
+            { name: '傘符「一本足たたら送り」', isSpell: true, hp: 5100, type: 'icicle' },
+            { name: '化符「忘れ傘の夜行」', isSpell: true, hp: 6000, type: 'freeze' }
+          ]
+        }
+      },
+      {
+        num: 3, name: 'STAGE 3', subtitle: '法界の船へ ～ Sanctuarizing Vessel',
+        bgTop: '#172554', bgBot: '#3b0764', accent: '#f472b6',
+        boss: {
+          id: 'ichirin', name: '雲居 一輪', title: '入道と歩む大輪の魔導師',
+          color: '#f472b6', dress: '#6d28d9', hair: '#a78bfa',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 4200, type: 'normal_ring' },
+            { name: '拳固「懺悔の殺風」', isSpell: true, hp: 6200, type: 'elements' },
+            { name: '大輪「魔界の扉」', isSpell: true, hp: 7200, type: 'flower9' }
+          ]
+        }
+      },
+      {
+        num: 4, name: 'STAGE 4', subtitle: '幽霊船の船長 ～ Captain of Ghost Ship',
+        bgTop: '#0f172a', bgBot: '#1e3a8a', accent: '#38bdf8',
+        boss: {
+          id: 'murasa', name: '村紗 水蜜', title: '水難事故の念縛霊',
+          color: '#38bdf8', dress: '#1d4ed8', hair: '#93c5fd',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 5000, type: 'normal_ring' },
+            { name: '錨符「幽霊船の錨」', isSpell: true, hp: 7400, type: 'knives' },
+            { name: '浸水「沈没の苦しみ」', isSpell: true, hp: 8500, type: 'rainbow' }
+          ]
+        }
+      },
+      {
+        num: 5, name: 'STAGE 5', subtitle: '毘沙門天の宝塔 ～ Pagoda of Bishamonten',
+        bgTop: '#2e1005', bgBot: '#581c87', accent: '#fbbf24',
+        boss: {
+          id: 'shou', name: '寅丸 星', title: '毘沙門天の使い',
+          color: '#fbbf24', dress: '#15803d', hair: '#fde047',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 5900, type: 'normal_ring' },
+            { name: '宝塔「レイディアントトレジャー」', isSpell: true, hp: 8800, type: 'royalflare' },
+            { name: '光符「アギニシャイン」', isSpell: true, hp: 10100, type: 'gungnir' }
+          ]
+        }
+      },
+      {
+        num: 6, name: 'STAGE 6', subtitle: '魔界の聖 ～ Hijiri Byakuren',
+        bgTop: '#2e1038', bgBot: '#4c1d95', accent: '#e879f9',
+        boss: {
+          id: 'byakuren', name: '聖 白蓮', title: '封印された大魔法使い',
+          color: '#e879f9', dress: '#581c87', hair: '#f5d0fe',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 6800, type: 'normal_ring' },
+            { name: '魔法「マジックバタフライ」', isSpell: true, hp: 9800, type: 'flower9' },
+            { name: '超人「聖白蓮」', isSpell: true, hp: 11200, type: 'meister' },
+            { name: '飛鉢「フライングファンタスティカ」', isSpell: true, hp: 13200, type: 'redmagic' }
+          ]
+        }
+      },
+      {
+        num: 7, name: 'EXTRA STAGE', subtitle: '正体不明の未確認飛行少女',
+        bgTop: '#1e1b4b', bgBot: '#4c0519', accent: '#fde047',
+        boss: {
+          id: 'nue', name: '封獣 ぬえ', title: '正体不明の妖怪',
+          color: '#f43f5e', dress: '#312e81', hair: '#c084fc',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 7500, type: 'normal_ring' },
+            { name: '正体不明「忿怒のレッドUFO」', isSpell: true, hp: 10500, type: 'cranberry' },
+            { name: '正体不明「哀愁のブルーUFO」', isSpell: true, hp: 12000, type: 'freeze' },
+            { name: '正体不明「恋慕のグリーンUFO」', isSpell: true, hp: 13500, type: 'fourofakind' },
+            { name: '「平安京の悪霊」', isSpell: true, hp: 16000, type: 'qed495' }
+          ]
+        }
+      }
+    ]
+  },
+
+  // --------------------------------------------------------------------------
+  // TH14: 東方輝針城 (Double Dealing Character)
+  // --------------------------------------------------------------------------
+  kishinjou: {
+    id: 'kishinjou',
+    title: '東方輝針城',
+    subtitle: '～ Double Dealing Character.',
+    enShort: 'DOUBLE DEALING CHARACTER',
+    themeBorder: '#2563eb',
+    themeAccent: '#60a5fa',
+    themeGlow: 'rgba(96, 165, 250, 0.38)',
+    bgEffect: 'mallet_stars',
+    mechTitle: '万宝槌魔力 (MALLET POWER)',
+    mechDesc: '打ち出の小槌の魔力増幅。アイテム引き寄せ＆スペル威力上昇',
+    reimuDesc: '<strong>博麗の巫女・小槌共振</strong><br>通常：本体札ショット<br>低速：前方展開＆封魔針<br>スペル：霊符「夢想封印」',
+    marisaDesc: '<strong>普通の魔法使い・小槌共振</strong><br>通常：本体スターショット<br>低速：前方展開＆レーザー<br>スペル：恋符「マスタースパーク」',
+    stages: [
+      {
+        num: 1, name: 'STAGE 1', subtitle: '逆さ城の川辺 ～ Mermaid of the River',
+        bgTop: '#082f49', bgBot: '#1e3a8a', accent: '#38bdf8',
+        boss: {
+          id: 'wakasagihime', name: 'わかさぎ姫', title: '川の魚妖',
+          color: '#38bdf8', dress: '#0284c7', hair: '#7dd3fc',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 2800, type: 'normal_ring' },
+            { name: '水符「ルナティックレッドスラップ」', isSpell: true, hp: 4100, type: 'spiral4' },
+            { name: '魚符「迅瀬の魚」', isSpell: true, hp: 4900, type: 'aimed_fan' }
+          ]
+        }
+      },
+      {
+        num: 2, name: 'STAGE 2', subtitle: 'ろくろ首の怪 ～ Rokurokubi',
+        bgTop: '#2e101d', bgBot: '#4c1d4b', accent: '#f43f5e',
+        boss: {
+          id: 'sekibanki', name: '赤蛮奇', title: 'ろくろ首の妖怪',
+          color: '#f43f5e', dress: '#1f2937', hair: '#dc2626',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 3400, type: 'normal_ring' },
+            { name: '首符「ろくろ首の飛翔」', isSpell: true, hp: 5100, type: 'knives' },
+            { name: '飛頭「ナインヘッド」', isSpell: true, hp: 6000, type: 'flower9' }
+          ]
+        }
+      },
+      {
+        num: 3, name: 'STAGE 3', subtitle: '満月の狼男 ～ Werewolf of Moon',
+        bgTop: '#1e1b4b', bgBot: '#312e81', accent: '#fbbf24',
+        boss: {
+          id: 'kagerou', name: '今泉 影狼', title: '竹林の狼女',
+          color: '#fbbf24', dress: '#991b1b', hair: '#fde047',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 4200, type: 'normal_ring' },
+            { name: '満月「フルムーンロア」', isSpell: true, hp: 6200, type: 'aimed_fan' },
+            { name: '狼符「スターリングパック」', isSpell: true, hp: 7200, type: 'elements' }
+          ]
+        }
+      },
+      {
+        num: 4, name: 'STAGE 4', subtitle: '付喪神の楽団 ～ Tsukumogami',
+        bgTop: '#172554', bgBot: '#1e293b', accent: '#c084fc',
+        boss: {
+          id: 'benben', name: '九十九 弁々', title: '琵琶の付喪神',
+          color: '#c084fc', dress: '#4338ca', hair: '#93c5fd',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 5000, type: 'normal_ring' },
+            { name: '楽符「平家琵琶の調べ」', isSpell: true, hp: 7400, type: 'rainbow' },
+            { name: '琴符「諸行無常の響き」', isSpell: true, hp: 8500, type: 'royalflare' }
+          ]
+        }
+      },
+      {
+        num: 5, name: 'STAGE 5', subtitle: '逆さ城の天守 ～ Seija Kijin',
+        bgTop: '#290d18', bgBot: '#1e1b4b', accent: '#fb7185',
+        boss: {
+          id: 'seija', name: '鬼人 正邪', title: 'あまのじゃく',
+          color: '#fb7185', dress: '#111827', hair: '#1f2937',
+          phases: [
+            { name: '逆転「リバースヒエラルキー」', isSpell: true, hp: 8800, type: 'theworld' },
+            { name: '逆弓「天の邪鬼の逆襲」', isSpell: true, hp: 10100, type: 'gungnir' }
+          ]
+        }
+      },
+      {
+        num: 6, name: 'STAGE 6', subtitle: '小人の王と打ち出の小槌 ～ Inchling King',
+        bgTop: '#0f172a', bgBot: '#1d4ed8', accent: '#60a5fa',
+        boss: {
+          id: 'shinmyoumaru', name: '少名 針妙丸', title: '小人の末裔',
+          color: '#60a5fa', dress: '#38bdf8', hair: '#93c5fd',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 6800, type: 'normal_ring' },
+            { name: '小人「一寸法師の悪戯」', isSpell: true, hp: 9800, type: 'icicle' },
+            { name: '宝槌「崇め尊べ打ち出の小槌」', isSpell: true, hp: 11200, type: 'meister' },
+            { name: '「大きくなあれ」', isSpell: true, hp: 13400, type: 'redmagic' }
+          ]
+        }
+      },
+      {
+        num: 7, name: 'EXTRA STAGE', subtitle: '二番煎じの太鼓 ～ Drum of Fantasy',
+        bgTop: '#1e1b4b', bgBot: '#4c1d95', accent: '#fde047',
+        boss: {
+          id: 'raiko', name: '堀川 雷鼓', title: '幻想のパーカッショニスト',
+          color: '#fde047', dress: '#7e22ce', hair: '#e9d5ff',
+          phases: [
+            { name: '通常攻撃', isSpell: false, hp: 7500, type: 'normal_ring' },
+            { name: '一鼓「暴れ龍の鼓動」', isSpell: true, hp: 10500, type: 'cranberry' },
+            { name: '二鼓「怨霊の雷鳴」', isSpell: true, hp: 12000, type: 'fourofakind' },
+            { name: '「ブルーレディショー」', isSpell: true, hp: 13600, type: 'rainbow' },
+            { name: '「幻想浄瑠璃」', isSpell: true, hp: 16000, type: 'qed495' }
+          ]
+        }
+      }
+    ]
+  }
+};
+
+// ============================================================================
+// 3. BEST SCORE & TOTAL SCORE TABLE STORAGE (自己ベスト表・スコア合計表)
+// ============================================================================
+const DIFF_ORDER = ['BEGINNER', 'EASY', 'NORMAL', 'HARD', 'LUNATIC'];
+const DIFF_LABELS = {
+  BEGINNER: '初心者',
+  EASY: 'EASY',
+  NORMAL: 'NORMAL',
+  HARD: 'HARD',
+  LUNATIC: 'LUNATIC'
+};
+
+function createEmptyBestScores() {
+  const obj = {};
+  Object.keys(WORKS_DB).forEach(wId => {
+    obj[wId] = { BEGINNER: 0, EASY: 0, NORMAL: 0, HARD: 0, LUNATIC: 0 };
+  });
+  return obj;
+}
+
+let bestScores = JSON.parse(localStorage.getItem('touhou_6works_best_scores') || 'null');
+if (!bestScores) {
+  bestScores = createEmptyBestScores();
+  const legacyHi = Number(localStorage.getItem('touhou_4works_hiscore') || 0);
+  if (legacyHi > 0) bestScores.koumakyou.NORMAL = legacyHi;
+  localStorage.setItem('touhou_6works_best_scores', JSON.stringify(bestScores));
+}
+Object.keys(WORKS_DB).forEach(wId => {
+  if (!bestScores[wId]) {
+    bestScores[wId] = { BEGINNER: 0, EASY: 0, NORMAL: 0, HARD: 0, LUNATIC: 0 };
+  }
+});
+
+// 自己ベストは加算せず、各作品・難易度の最大自己ベストのみを保持する
+function recordBestScore(workId, diff, score) {
+  if (!bestScores[workId]) {
+    bestScores[workId] = { BEGINNER: 0, EASY: 0, NORMAL: 0, HARD: 0, LUNATIC: 0 };
+  }
+  const prevBest = bestScores[workId][diff] || 0;
+  if (score > prevBest) {
+    bestScores[workId][diff] = score;
+    localStorage.setItem('touhou_6works_best_scores', JSON.stringify(bestScores));
+  }
+}
+
+function getBestScore(workId, diff) {
+  return (bestScores[workId] && bestScores[workId][diff]) || 0;
+}
+
+function getWorkTotalScore(workId) {
+  return DIFF_ORDER.reduce((sum, dKey) => sum + getBestScore(workId, dKey), 0);
+}
+
+function getDiffTotalScore(diff) {
+  return Object.keys(WORKS_DB).reduce((sum, wId) => sum + getBestScore(wId, diff), 0);
+}
+
+function getGrandTotalScore() {
+  return Object.keys(WORKS_DB).reduce((sum, wId) => sum + getWorkTotalScore(wId), 0);
+}
+
+function openBestScoreTable() {
+  if (game.state === 'PLAYING' && !game.paused) {
+    game.paused = true;
+  }
+  renderBestScoreTable();
+  document.getElementById('bestScoreOverlay').classList.remove('hidden');
+}
+
+function closeBestScoreTable() {
+  document.getElementById('bestScoreOverlay').classList.add('hidden');
+  if (game.state === 'PLAYING' &&
+      document.getElementById('stateOverlay').classList.contains('hidden') &&
+      document.getElementById('totalScoreOverlay').classList.contains('hidden') &&
+      document.getElementById('settingsOverlay').classList.contains('hidden')) {
+    game.paused = false;
+  }
+}
+
+function openTotalScoreTable() {
+  if (game.state === 'PLAYING' && !game.paused) {
+    game.paused = true;
+  }
+  renderTotalScoreTable();
+  document.getElementById('totalScoreOverlay').classList.remove('hidden');
+}
+
+function closeTotalScoreTable() {
+  document.getElementById('totalScoreOverlay').classList.add('hidden');
+  if (game.state === 'PLAYING' &&
+      document.getElementById('stateOverlay').classList.contains('hidden') &&
+      document.getElementById('bestScoreOverlay').classList.contains('hidden') &&
+      document.getElementById('settingsOverlay').classList.contains('hidden')) {
+    game.paused = false;
+  }
+}
+
+function renderBestScoreTable() {
+  const container = document.getElementById('bestScoreList');
+  container.innerHTML = '';
+
+  Object.values(WORKS_DB).forEach(w => {
+    const card = document.createElement('div');
+    card.className = 'score-work-card';
+
+    const header = document.createElement('div');
+    header.className = 'score-work-header';
+    header.innerHTML = `
+      <span class="score-work-title" style="color:${w.themeAccent};">自己ベスト ${w.title}</span>
+      <span class="score-label-tag">${w.enShort}</span>
+    `;
+    card.appendChild(header);
+
+    DIFF_ORDER.forEach(dKey => {
+      const val = getBestScore(w.id, dKey);
+      const line = document.createElement('div');
+      line.className = 'score-diff-line';
+      line.innerHTML = `
+        <span class="score-diff-name">${DIFF_LABELS[dKey]}</span>
+        <span class="score-diff-val">${String(val).padStart(9, '0')}</span>
+      `;
+      card.appendChild(line);
+    });
+
+    container.appendChild(card);
+  });
+}
+
+function renderTotalScoreTable() {
+  const container = document.getElementById('totalScoreList');
+  container.innerHTML = '';
+
+  const grandCard = document.createElement('div');
+  grandCard.className = 'score-work-card';
+  grandCard.innerHTML = `
+    <div class="score-work-header">
+      <span class="score-work-title" style="color:#fde047;">全作品・全難易度 総合計</span>
+      <span class="score-label-tag">GRAND TOTAL</span>
+    </div>
+    <div class="score-diff-line">
+      <span class="score-diff-name">総合計スコア</span>
+      <span class="score-diff-val" style="color:#fde047;">${String(getGrandTotalScore()).padStart(10, '0')}</span>
+    </div>
+  `;
+  container.appendChild(grandCard);
+
+  const workSumCard = document.createElement('div');
+  workSumCard.className = 'score-work-card';
+  workSumCard.innerHTML = `
+    <div class="score-work-header">
+      <span class="score-work-title" style="color:#c084fc;">作品別 自己ベスト合計</span>
+      <span class="score-label-tag">BY WORK</span>
+    </div>
+  `;
+  Object.values(WORKS_DB).forEach(w => {
+    const line = document.createElement('div');
+    line.className = 'score-diff-line';
+    line.innerHTML = `
+      <span class="score-diff-name" style="width:125px; color:${w.themeAccent};">${w.title}</span>
+      <span class="score-diff-val">${String(getWorkTotalScore(w.id)).padStart(10, '0')}</span>
+    `;
+    workSumCard.appendChild(line);
+  });
+  container.appendChild(workSumCard);
+
+  const diffSumCard = document.createElement('div');
+  diffSumCard.className = 'score-work-card';
+  diffSumCard.innerHTML = `
+    <div class="score-work-header">
+      <span class="score-work-title" style="color:#38bdf8;">難易度別 自己ベスト合計</span>
+      <span class="score-label-tag">BY DIFFICULTY</span>
+    </div>
+  `;
+  DIFF_ORDER.forEach(dKey => {
+    const line = document.createElement('div');
+    line.className = 'score-diff-line';
+    line.innerHTML = `
+      <span class="score-diff-name">${DIFF_LABELS[dKey]}</span>
+      <span class="score-diff-val">${String(getDiffTotalScore(dKey)).padStart(10, '0')}</span>
+    `;
+    diffSumCard.appendChild(line);
+  });
+  container.appendChild(diffSumCard);
+}
+
+// ============================================================================
+// 4. KEY BINDINGS & SETTINGS STATE
+// ============================================================================
+const defaultKeyConfig = {
+  moveMode: 'ARROWS',
+  shot: 'Space',
+  spell: 'KeyX',
+  focus: 'ShiftLeft'
+};
+
+let keyConfig = JSON.parse(localStorage.getItem('touhou_keyconfig') || 'null') || { ...defaultKeyConfig };
+let listeningAction = null;
+
+function formatKeyName(code) {
+  if (!code) return '未設定';
+  if (code === 'Space') return 'Space';
+  if (code === 'ShiftLeft' || code === 'ShiftRight') return 'Shift';
+  if (code.startsWith('Key')) return code.replace('Key', '');
+  if (code.startsWith('Digit')) return code.replace('Digit', '');
+  return code;
+}
+
+function updateKeyBindUI() {
+  document.getElementById('bindMoveBtn').textContent = keyConfig.moveMode === 'WASD' ? 'WASDキー' : '矢印キー (↑↓←→)';
+  document.getElementById('bindShotBtn').textContent = formatKeyName(keyConfig.shot) + ' / Z';
+  document.getElementById('bindSpellBtn').textContent = formatKeyName(keyConfig.spell);
+  document.getElementById('bindFocusBtn').textContent = formatKeyName(keyConfig.focus);
+
+  document.getElementById('dispMove').textContent = keyConfig.moveMode === 'WASD' ? 'WASD' : '矢印キー';
+  document.getElementById('dispShot').textContent = formatKeyName(keyConfig.shot);
+  document.getElementById('dispSpell').textContent = formatKeyName(keyConfig.spell);
+  document.getElementById('dispFocus').textContent = formatKeyName(keyConfig.focus);
+}
+
+function startKeyBind(action) {
+  if (action === 'move') {
+    keyConfig.moveMode = keyConfig.moveMode === 'ARROWS' ? 'WASD' : 'ARROWS';
+    localStorage.setItem('touhou_keyconfig', JSON.stringify(keyConfig));
+    updateKeyBindUI();
+    return;
+  }
+  listeningAction = action;
+  document.querySelectorAll('.key-btn').forEach(b => b.classList.remove('listening'));
+  const btnId = action === 'shot' ? 'bindShotBtn' : (action === 'spell' ? 'bindSpellBtn' : 'bindFocusBtn');
+  const btn = document.getElementById(btnId);
+  btn.classList.add('listening');
+  btn.textContent = 'キーを押してください...';
+}
+
+function resetKeyBindings() {
+  keyConfig = { ...defaultKeyConfig };
+  listeningAction = null;
+  document.querySelectorAll('.key-btn').forEach(b => b.classList.remove('listening'));
+  localStorage.setItem('touhou_keyconfig', JSON.stringify(keyConfig));
+  updateKeyBindUI();
+}
+
+function openSettings() {
+  if (game.state === 'PLAYING' && !game.paused) {
+    game.paused = true;
+  }
+  updateKeyBindUI();
+  document.getElementById('settingsOverlay').classList.remove('hidden');
+}
+
+function closeSettings() {
+  listeningAction = null;
+  document.querySelectorAll('.key-btn').forEach(b => b.classList.remove('listening'));
+  document.getElementById('settingsOverlay').classList.add('hidden');
+  if (game.state === 'PLAYING' &&
+      document.getElementById('stateOverlay').classList.contains('hidden') &&
+      document.getElementById('bestScoreOverlay').classList.contains('hidden') &&
+        document.getElementById('totalScoreOverlay').classList.contains('hidden')) {
+    game.paused = false;
+  }
+}
+
+function toggleSettingAudio(type) {
+  if (type === 'bgm') {
+    soundEngine.bgmEnabled = !soundEngine.bgmEnabled;
+    const pill = document.getElementById('toggleBgmPill');
+    pill.textContent = soundEngine.bgmEnabled ? '入 (ON)' : '切 (OFF)';
+    pill.classList.toggle('on', soundEngine.bgmEnabled);
+    if (soundEngine.bgmEnabled && game.state === 'PLAYING') {
+      soundEngine.startBgm(game.workId, soundEngine.currentStage, soundEngine.isBoss);
+    } else {
+      soundEngine.stopBgm();
+    }
+  } else {
+    soundEngine.seEnabled = !soundEngine.seEnabled;
+    const pill = document.getElementById('toggleSePill');
+    pill.textContent = soundEngine.seEnabled ? '入 (ON)' : '切 (OFF)';
+    pill.classList.toggle('on', soundEngine.seEnabled);
+  }
+}
+
+// ============================================================================
+// 5. WORK SELECTION, GAME STATE & INPUT HANDLING
+// ============================================================================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const W = 480;
+const H = 640;
+
+const DIFF_MULT = {
+  BEGINNER: { speed: 0.72, density: 0.68, score: 0.5 },
+  EASY:     { speed: 0.78, density: 0.72, score: 0.8 },
+  NORMAL:   { speed: 1.00, density: 1.00, score: 1.0 },
+  HARD:     { speed: 1.24, density: 1.30, score: 1.4 },
+  LUNATIC:  { speed: 1.48, density: 1.65, score: 2.0 }
+};
+
+const keys = {};
+const keyOrder = { x: [], y: [] };
+
+function isMoveKey(code, dir) {
+  if (keyConfig.moveMode === 'WASD') {
+    if (dir === 'LEFT') return code === 'KeyA';
+    if (dir === 'RIGHT') return code === 'KeyD';
+    if (dir === 'UP') return code === 'KeyW';
+    if (dir === 'DOWN') return code === 'KeyS';
+  } else {
+    if (dir === 'LEFT') return code === 'ArrowLeft';
+    if (dir === 'RIGHT') return code === 'ArrowRight';
+    if (dir === 'UP') return code === 'ArrowUp';
+    if (dir === 'DOWN') return code === 'ArrowDown';
+  }
+  return false;
+}
+
+window.addEventListener('keydown', (e) => {
+  const code = e.code;
+
+  if (listeningAction) {
+    e.preventDefault();
+    keyConfig[listeningAction] = code;
+    listeningAction = null;
+    document.querySelectorAll('.key-btn').forEach(b => b.classList.remove('listening'));
+    localStorage.setItem('touhou_keyconfig', JSON.stringify(keyConfig));
+    updateKeyBindUI();
+    return;
+  }
+
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
+    e.preventDefault();
+  }
+
+  if (!keys[code]) {
+    keys[code] = true;
+    if (isMoveKey(code, 'LEFT') || isMoveKey(code, 'RIGHT')) {
+      keyOrder.x = keyOrder.x.filter(k => k !== code);
+      keyOrder.x.push(code);
+    }
+    if (isMoveKey(code, 'UP') || isMoveKey(code, 'DOWN')) {
+      keyOrder.y = keyOrder.y.filter(k => k !== code);
+      keyOrder.y.push(code);
+    }
+    if (code === keyConfig.spell && game.state === 'PLAYING' && !game.paused) {
+      tryCastSpell();
+    }
+    if ((code === 'KeyP' || code === 'Escape') && game.state === 'PLAYING' &&
+        document.getElementById('settingsOverlay').classList.contains('hidden') &&
+        document.getElementById('bestScoreOverlay').classList.contains('hidden') &&
+        document.getElementById('totalScoreOverlay').classList.contains('hidden')) {
+      togglePause();
+    }
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  const code = e.code;
+  keys[code] = false;
+  keyOrder.x = keyOrder.x.filter(k => k !== code);
+  keyOrder.y = keyOrder.y.filter(k => k !== code);
+});
+
+let selectedWorkId = 'koumakyou';
+let selectedCharacter = 'reimu';
+let selectedDifficulty = 'NORMAL';
+
+function selectWork(workId) {
+  selectedWorkId = workId;
+  game.workId = workId;
+  const w = WORKS_DB[workId];
+
+  document.documentElement.style.setProperty('--theme-border', w.themeBorder);
+  document.documentElement.style.setProperty('--theme-accent', w.themeAccent);
+  document.documentElement.style.setProperty('--theme-glow', w.themeGlow);
+
+  document.getElementById('selectedWorkTitle').textContent = w.title;
+  document.getElementById('selectedWorkSub').textContent = w.subtitle;
+  document.getElementById('reimuDesc').innerHTML = w.reimuDesc;
+  document.getElementById('marisaDesc').innerHTML = w.marisaDesc;
+
+  document.getElementById('sideWorkTitle').textContent = w.title;
+  document.getElementById('sideWorkSub').textContent = w.enShort;
+  document.getElementById('mechTitle').textContent = w.mechTitle;
+  document.getElementById('mechDesc').textContent = w.mechDesc;
+
+  document.getElementById('workSelectOverlay').classList.add('hidden');
+  document.getElementById('titleOverlay').classList.remove('hidden');
+  updateUI();
+}
+
+function backToWorkSelect() {
+  game.state = 'WORK_SELECT';
+  game.paused = false;
+  clearAllEntities();
+  soundEngine.stopBgm();
+  document.getElementById('titleOverlay').classList.add('hidden');
+  document.getElementById('stateOverlay').classList.add('hidden');
+  document.getElementById('workSelectOverlay').classList.remove('hidden');
+}
+
+function selectChar(c) {
+  selectedCharacter = c;
+  document.getElementById('cardReimu').classList.toggle('selected', c === 'reimu');
+  document.getElementById('cardMarisa').classList.toggle('selected', c === 'marisa');
+}
+
+function selectDiff(d) {
+  selectedDifficulty = d;
+  document.querySelectorAll('.diff-btn').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.diff === d);
+  });
+  document.getElementById('beginnerNotice').style.display = d === 'BEGINNER' ? 'block' : 'none';
+  updateUI();
+}
+
+const game = {
+  state: 'WORK_SELECT',
+  paused: false,
+  workId: 'koumakyou',
+  char: 'reimu',
+  diff: 'NORMAL',
+  stageIdx: 0,
+  stageTimer: 0,
+  stageBannerTimer: 0,
+  stageClearTimer: 0,
+  score: 0,
+  lives: 3,
+  power: 1.0,
+  graze: 0,
+  spellGauge: 0,
+  workMeter: 0,
+  cherryBarrier: false,
+  shakeTimer: 0,
+  timeStopTimer: 0,
+  bgScroll: 0,
+  animFrame: 0,
+  ambientParticles: [],
+
+  player: {
+    x: W / 2,
+    y: H - 90,
+    invuln: 0,
+    shotTimer: 0,
+    focusBlend: 0,
+    tilt: 0,
+    optLeft: { x: W / 2 - 34, y: H - 85, angle: 0 },
+    optRight: { x: W / 2 + 34, y: H - 85, angle: 0 }
+  },
+
+  playerBullets: [],
+  enemies: [],
+  enemyBullets: [],
+  items: [],
+  particles: [],
+  boss: null,
+  activeSpell: null
+};
+
+for (let i = 0; i < 28; i++) {
+  game.ambientParticles.push({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    vx: -0.6 + Math.random() * 1.2,
+    vy: 0.8 + Math.random() * 1.8,
+    size: 3 + Math.random() * 4,
+    rot: Math.random() * Math.PI * 2,
+    vrot: (Math.random() - 0.5) * 0.08
+  });
+}
+
+function clearAllEntities() {
+  game.playerBullets = [];
+  game.enemies = [];
+  game.enemyBullets = [];
+  game.items = [];
+  game.particles = [];
+  game.boss = null;
+  game.activeSpell = null;
+  game.timeStopTimer = 0;
+  game.shakeTimer = 0;
+}
+
+function startGame() {
+  soundEngine.init();
+  game.workId = selectedWorkId;
+  game.char = selectedCharacter;
+  game.diff = selectedDifficulty;
+  game.stageIdx = 0;
+  game.score = 0;
+  game.lives = game.diff === 'BEGINNER' ? 5 : 3;
+  game.power = 1.0;
+  game.graze = 0;
+  game.spellGauge = 0;
+  game.workMeter = game.workId === 'koumakyou' ? 100 : (game.workId === 'kishinjou' ? 35 : 0);
+  game.cherryBarrier = false;
+  game.state = 'PLAYING';
+  game.paused = false;
+
+  clearAllEntities();
+  resetPlayerPos();
+  loadStage(0);
+
+  document.getElementById('titleOverlay').classList.add('hidden');
+  document.getElementById('stateOverlay').classList.add('hidden');
+  updateUI();
+}
+
+function resetPlayerPos() {
+  game.player.x = W / 2;
+  game.player.y = H - 90;
+  game.player.invuln = 150;
+  game.player.focusBlend = 0;
+  game.player.tilt = 0;
+  game.player.optLeft.x = game.player.x - 36;
+  game.player.optLeft.y = game.player.y + 4;
+  game.player.optRight.x = game.player.x + 36;
+  game.player.optRight.y = game.player.y + 4;
+}
+
+function loadStage(idx) {
+  game.stageIdx = idx;
+  game.stageTimer = 0;
+  game.stageBannerTimer = 180;
+  game.stageClearTimer = 0;
+  clearAllEntities();
+  const st = WORKS_DB[game.workId].stages[idx];
+  soundEngine.startBgm(game.workId, st.num, false);
+  updateUI();
+}
+
+function togglePause() {
+  game.paused = !game.paused;
+  const ov = document.getElementById('stateOverlay');
+  if (game.paused) {
+    document.getElementById('stateTitle').style.display = 'block';
+    document.getElementById('stateTitle').style.fontSize = '24px';
+    document.getElementById('stateTitle').textContent = 'PAUSE';
+    document.getElementById('stateBigBanner').style.display = 'none';
+    document.getElementById('stateSub').textContent = '一時停止中';
+    document.getElementById('stateScore').textContent = '';
+    document.getElementById('statePrimaryBtn').textContent = 'RESUME';
+    ov.classList.remove('hidden');
+  } else {
+    ov.classList.add('hidden');
+  }
+}
+
+function handleStatePrimary() {
+  if (game.paused) {
+    togglePause();
+  } else {
+    startGame();
+  }
+}
+
+// ============================================================================
+// 6. PLAYER MOVEMENT, OPTIONS & SPELL CARDS
+// ============================================================================
+function isFocusHeld() {
+  if (keyConfig.focus === 'ShiftLeft' || keyConfig.focus === 'ShiftRight') {
+    return !!(keys['ShiftLeft'] || keys['ShiftRight']);
+  }
+  return !!keys[keyConfig.focus];
+}
+
+function isShotHeld() {
+  return !!(keys[keyConfig.shot] || keys['KeyZ']);
+}
+
+function updatePlayer() {
+  const p = game.player;
+  if (p.invuln > 0) p.invuln--;
+
+  const isFocus = isFocusHeld();
+  const targetBlend = isFocus ? 1 : 0;
+  p.focusBlend += (targetBlend - p.focusBlend) * 0.28;
+
+  const baseSpeed = game.char === 'reimu' ? 4.3 : 4.9;
+  const focusSpeed = game.char === 'reimu' ? 1.95 : 2.25;
+  const speed = baseSpeed + (focusSpeed - baseSpeed) * p.focusBlend;
+
+  let dx = 0;
+  let dy = 0;
+  if (keyOrder.x.length > 0) {
+    const lastX = keyOrder.x[keyOrder.x.length - 1];
+    dx = isMoveKey(lastX, 'LEFT') ? -1 : 1;
+  }
+  if (keyOrder.y.length > 0) {
+    const lastY = keyOrder.y[keyOrder.y.length - 1];
+    dy = isMoveKey(lastY, 'UP') ? -1 : 1;
+  }
+
+  p.tilt += (dx * 0.14 - p.tilt) * 0.22;
+
+  if (dx !== 0 && dy !== 0) {
+    const invSqrt2 = 0.70710678;
+    dx *= invSqrt2;
+    dy *= invSqrt2;
+  }
+
+  p.x = Math.max(18, Math.min(W - 18, p.x + dx * speed));
+  p.y = Math.max(24, Math.min(H - 22, p.y + dy * speed));
+
+  const offsetX = 36 * (1 - p.focusBlend) + 15 * p.focusBlend;
+  const offsetY = 4 * (1 - p.focusBlend) - 28 * p.focusBlend;
+
+  p.optLeft.x += (p.x - offsetX - p.optLeft.x) * 0.35;
+  p.optLeft.y += (p.y + offsetY - p.optLeft.y) * 0.35;
+  p.optLeft.angle += 0.09;
+
+  p.optRight.x += (p.x + offsetX - p.optRight.x) * 0.35;
+  p.optRight.y += (p.y + offsetY - p.optRight.y) * 0.35;
+  p.optRight.angle -= 0.09;
+
+  if (p.shotTimer > 0) p.shotTimer--;
+  if (isShotHeld() && p.shotTimer <= 0) {
+    firePlayerShot(isFocus);
+    p.shotTimer = 4;
+  }
+
+  const magnetDist = game.workId === 'kishinjou' ? (62 + game.workMeter * 0.85) : 62;
+  if (p.y < H * 0.24) {
+    game.items.forEach(it => { it.magnet = true; });
+  } else {
+    game.items.forEach(it => {
+      if (Math.hypot(it.x - p.x, it.y - p.y) < magnetDist) it.magnet = true;
+    });
+  }
+}
+
+function firePlayerShot(isFocus) {
+  const p = game.player;
+  const pwr = game.power;
+  const isBeginner = game.diff === 'BEGINNER';
+  soundEngine.playShoot();
+
+  if (game.char === 'reimu') {
+    game.playerBullets.push({
+      x: p.x - 7, y: p.y - 14, vx: 0, vy: -14.5, dmg: 14, r: 5, kind: 'reimu_main', homing: isBeginner
+    });
+    game.playerBullets.push({
+      x: p.x + 7, y: p.y - 14, vx: 0, vy: -14.5, dmg: 14, r: 5, kind: 'reimu_main', homing: isBeginner
+    });
+    if (pwr >= 2.0) {
+      game.playerBullets.push({
+        x: p.x, y: p.y - 18, vx: 0, vy: -15.5, dmg: 12, r: 5, kind: 'reimu_main', homing: isBeginner
+      });
+    }
+    if (isBeginner) {
+      game.playerBullets.push({
+        x: p.x - 16, y: p.y - 8, vx: -2.2, vy: -12.5, dmg: 10, r: 5, kind: 'beginner_homing', homing: true
+      });
+      game.playerBullets.push({
+        x: p.x + 16, y: p.y - 8, vx: 2.2, vy: -12.5, dmg: 10, r: 5, kind: 'beginner_homing', homing: true
+      });
+    }
+    if (isFocus) {
+      const opts = [p.optLeft, p.optRight];
+      opts.forEach((opt, idx) => {
+        game.playerBullets.push({
+          x: opt.x, y: opt.y - 10, vx: 0, vy: -17.5, dmg: 11, r: 4, kind: 'reimu_needle', homing: isBeginner
+        });
+        if (pwr >= 3.0) {
+          game.playerBullets.push({
+            x: opt.x + (idx === 0 ? -5 : 5), y: opt.y - 6, vx: 0, vy: -17.5, dmg: 8, r: 4, kind: 'reimu_needle', homing: isBeginner
+          });
+        }
+      });
+    }
+  } else {
+    game.playerBullets.push({
+      x: p.x - 8, y: p.y - 14, vx: 0, vy: -15.5, dmg: 15, r: 5, kind: 'marisa_main', homing: isBeginner
+    });
+    game.playerBullets.push({
+      x: p.x + 8, y: p.y - 14, vx: 0, vy: -15.5, dmg: 15, r: 5, kind: 'marisa_main', homing: isBeginner
+    });
+    if (pwr >= 2.0) {
+      game.playerBullets.push({
+        x: p.x, y: p.y - 18, vx: 0, vy: -16.5, dmg: 13, r: 6, kind: 'marisa_main', homing: isBeginner
+      });
+    }
+    if (isBeginner) {
+      game.playerBullets.push({
+        x: p.x - 16, y: p.y - 8, vx: -2.2, vy: -12.5, dmg: 10, r: 5, kind: 'beginner_homing', homing: true
+      });
+      game.playerBullets.push({
+        x: p.x + 16, y: p.y - 8, vx: 2.2, vy: -12.5, dmg: 10, r: 5, kind: 'beginner_homing', homing: true
+      });
+    }
+    if (isFocus) {
+      const opts = [p.optLeft, p.optRight];
+      opts.forEach((opt) => {
+        game.playerBullets.push({
+          x: opt.x, y: opt.y - 14, vx: 0, vy: -19, dmg: 13, r: 6, kind: 'marisa_laser', homing: isBeginner
+        });
+      });
+    }
+  }
+}
+
+function tryCastSpell() {
+  if (game.spellGauge < 100 || game.activeSpell) return;
+  game.spellGauge = 0;
+  game.player.invuln = 220;
+  game.shakeTimer = 40;
+  soundEngine.playSpell();
+  updateUI();
+
+  game.enemyBullets.forEach(b => {
+    spawnParticles(b.x, b.y, '#fde047', 2);
+    game.score += Math.round(50 * DIFF_MULT[game.diff].score);
+  });
+  game.enemyBullets = [];
+
+  const shockwaves = [
+    { x: game.player.x, y: game.player.y, r: 10, maxR: 520, alpha: 1.0, color: game.char === 'reimu' ? '#ff1e56' : '#fde047' },
+    { x: game.player.x, y: game.player.y, r: 10, maxR: 380, alpha: 0.9, color: '#ffffff' }
+  ];
+
+  if (game.char === 'reimu') {
+    const orbs = [];
+    const colors = ['#ff1e56', '#ff9f1c', '#fde047', '#2ec4b6', '#38bdf8', '#818cf8', '#e879f9'];
+    for (let i = 0; i < 7; i++) {
+      const ang = (Math.PI * 2 * i) / 7;
+      orbs.push({
+        x: game.player.x + Math.cos(ang) * 40,
+        y: game.player.y + Math.sin(ang) * 40,
+        angle: ang,
+        radius: 20,
+        color: colors[i],
+        vx: Math.cos(ang) * 4,
+        vy: Math.sin(ang) * 4,
+        trail: []
+      });
+    }
+    game.activeSpell = {
+      type: 'reimu',
+      name: game.workId === 'youyoumu' ? '霊符「夢想封印・散」' : '霊符「夢想封印」',
+      subTitle: 'FANTASY SEAL',
+      timer: 180,
+      maxTimer: 180,
+      orbs,
+      shockwaves
+    };
+  } else {
+    game.activeSpell = {
+      type: 'marisa',
+      name: game.workId === 'youyoumu' ? '魔符「スターダストレヴァリエ」' : '恋符「マスタースパーク」',
+      subTitle: 'MASTER SPARK',
+      timer: 180,
+      maxTimer: 180,
+      x: game.player.x,
+      y: game.player.y,
+      shockwaves
+    };
+  }
+}
+
+function updateActiveSpell() {
+  const sp = game.activeSpell;
+  if (!sp) return;
+  sp.timer--;
+  if (sp.timer % 3 === 0) {
+    game.shakeTimer = Math.max(game.shakeTimer, 7);
+  }
+
+  sp.shockwaves.forEach(sw => {
+    sw.r += (sw.maxR - sw.r) * 0.14;
+    sw.alpha *= 0.94;
+  });
+
+  if (game.enemyBullets.length > 0) {
+    game.enemyBullets.forEach(b => spawnParticles(b.x, b.y, '#fff', 1));
+    game.enemyBullets = [];
+  }
+
+  const meterBonus = ['fuujinroku', 'kishinjou', 'seirensen'].includes(game.workId)
+    ? (1 + game.workMeter * 0.003)
+    : 1;
+
+  if (sp.type === 'reimu') {
+    sp.orbs.forEach((orb) => {
+      orb.trail.push({ x: orb.x, y: orb.y });
+      if (orb.trail.length > 10) orb.trail.shift();
+
+      if (sp.timer > 115) {
+        orb.angle += 0.16;
+        const dist = 60 + (180 - sp.timer) * 0.85;
+        orb.x = game.player.x + Math.cos(orb.angle) * dist;
+        orb.y = game.player.y + Math.sin(orb.angle) * dist;
+      } else {
+        const target = getNearestTarget(orb.x, orb.y);
+        if (target) {
+          const ang = Math.atan2(target.y - orb.y, target.x - orb.x);
+          orb.vx += Math.cos(ang) * 1.55;
+          orb.vy += Math.sin(ang) * 1.55;
+          const spd = Math.hypot(orb.vx, orb.vy);
+          if (spd > 14.5) {
+            orb.vx = (orb.vx / spd) * 14.5;
+            orb.vy = (orb.vy / spd) * 14.5;
+          }
+        }
+        orb.x += orb.vx;
+        orb.y += orb.vy;
+      }
+
+      if (sp.timer % 2 === 0) {
+        spawnParticles(orb.x, orb.y, orb.color, 2);
+      }
+
+      damageArea(orb.x, orb.y, 48, 18 * meterBonus);
+    });
+  } else {
+    sp.x += (game.player.x - sp.x) * 0.25;
+    sp.y = game.player.y - 24;
+
+    const beamHalfW = 82;
+    game.enemies.forEach(en => {
+      if (Math.abs(en.x - sp.x) < beamHalfW + en.r && en.y < sp.y) {
+        damageEnemy(en, 24 * meterBonus, false);
+      }
+    });
+    if (game.boss && game.boss.enterTimer <= 0) {
+      if (Math.abs(game.boss.x - sp.x) < beamHalfW + 34 && game.boss.y < sp.y) {
+        damageBoss(28 * meterBonus, false);
+      }
+    }
+
+    if (sp.timer % 1 === 0) {
+      const cols = ['#ff1e56', '#fde047', '#38bdf8', '#4ade80', '#e879f9', '#ffffff'];
+      spawnParticles(
+        sp.x + (Math.random() - 0.5) * 150,
+        Math.random() * sp.y,
+        cols[Math.floor(Math.random() * cols.length)],
+        3
+      );
+    }
+  }
+
+  if (sp.timer <= 0) {
+    if (sp.type === 'reimu') {
+      sp.orbs.forEach(o => {
+        spawnParticles(o.x, o.y, o.color, 22);
+        damageArea(o.x, o.y, 105, 220 * meterBonus);
+      });
+    } else {
+      damageArea(sp.x, sp.y * 0.45, 240, 420 * meterBonus);
+    }
+    game.shakeTimer = 25;
+    soundEngine.playEnemyKill();
+    game.activeSpell = null;
+  }
+}
+
+function damageArea(x, y, radius, dmg) {
+  game.enemies.forEach(en => {
+    if (Math.hypot(en.x - x, en.y - y) < radius + en.r) {
+      damageEnemy(en, dmg, false);
+    }
+  });
+  if (game.boss && game.boss.enterTimer <= 0) {
+    if (Math.hypot(game.boss.x - x, game.boss.y - y) < radius + 34) {
+      damageBoss(dmg, false);
+    }
+  }
+}
+
+function getNearestTarget(x, y) {
+  let best = null;
+  let bestDist = Infinity;
+  if (game.boss && game.boss.enterTimer <= 0) {
+    best = game.boss;
+    bestDist = Math.hypot(game.boss.x - x, game.boss.y - y);
+  }
+  game.enemies.forEach(en => {
+    const d = Math.hypot(en.x - x, en.y - y);
+    if (d < bestDist) {
+      bestDist = d;
+      best = en;
+    }
+  });
+  return best;
+}
+
+// ============================================================================
+// 7. STAGE TIMELINE, ENEMIES & BOSS SPELL CARD SYSTEM
+// ============================================================================
+function updateStageDirector() {
+  if (game.stageBannerTimer > 0) game.stageBannerTimer--;
+
+  const work = WORKS_DB[game.workId];
+  if (game.stageClearTimer > 0) {
+    game.stageClearTimer--;
+    if (game.stageClearTimer === 0) {
+      if (game.stageIdx + 1 < work.stages.length) {
+        loadStage(game.stageIdx + 1);
+      } else {
+        game.state = 'VICTORY';
+        soundEngine.stopBgm();
+        recordBestScore(game.workId, game.diff, game.score);
+        showEndOverlay('ALL STAGE CLEAR!', `${work.title} 完全解決！おめでとうございます！`, false);
+      }
+    }
+    return;
+  }
+
+  if (game.boss) return;
+
+  game.stageTimer++;
+  const t = game.stageTimer;
+  const st = work.stages[game.stageIdx];
+  const stNum = st.num;
+  const mult = DIFF_MULT[game.diff];
+
+  if (t >= 60 && t <= 340 && t % Math.max(16, Math.round(28 / mult.density)) === 0) {
+    const fromLeft = (Math.floor(t / 28) % 2) === 0;
+    game.enemies.push({
+      x: fromLeft ? 70 : W - 70,
+      y: -18,
+      vx: fromLeft ? 1.1 : -1.1,
+      vy: 2.2,
+      hp: 45 + stNum * 15,
+      maxHp: 45 + stNum * 15,
+      r: 14,
+      color: st.accent,
+      type: 'fairy',
+      fireTimer: 35,
+      age: 0
+    });
+  }
+
+  if (t === 390 || t === 520) {
+    for (let i = -2; i <= 2; i++) {
+      game.enemies.push({
+        x: W / 2 + i * 68,
+        y: -25 - Math.abs(i) * 24,
+        vx: 0,
+        vy: 1.85,
+        hp: 65 + stNum * 20,
+        maxHp: 65 + stNum * 20,
+        r: 16,
+        color: '#fb7185',
+        type: 'spirit',
+        fireTimer: 45,
+        age: 0
+      });
+    }
+  }
+
+  if (t === 720) {
+    game.enemies.push({
+      x: W / 2,
+      y: -30,
+      vx: 0,
+      vy: 1.5,
+      hp: 460 + stNum * 120,
+      maxHp: 460 + stNum * 120,
+      r: 24,
+      color: '#fde047',
+      type: 'midboss',
+      fireTimer: 50,
+      age: 0
+    });
+  }
+
+  if (t >= 860 && t <= 1120 && t % 24 === 0) {
+    const rx = 50 + Math.random() * (W - 100);
+    game.enemies.push({
+      x: rx,
+      y: -18,
+      vx: (W / 2 - rx) * 0.004,
+      vy: 2.5,
+      hp: 55 + stNum * 16,
+      maxHp: 55 + stNum * 16,
+      r: 14,
+      color: '#38bdf8',
+      type: 'fairy',
+      fireTimer: 32,
+      age: 0
+    });
+  }
+
+  if (t === 1220) {
+    spawnBoss();
+  }
+}
+
+function spawnBoss() {
+  const st = WORKS_DB[game.workId].stages[game.stageIdx];
+  const bDef = st.boss;
+  game.enemies = [];
+  game.enemyBullets = [];
+  soundEngine.startBgm(game.workId, st.num, true);
+
+  const firstPhase = bDef.phases[0];
+  game.boss = {
+    id: bDef.id,
+    name: bDef.name,
+    title: bDef.title,
+    color: bDef.color,
+    dress: bDef.dress,
+    hair: bDef.hair,
+    phases: bDef.phases,
+    phaseIdx: 0,
+    spellName: firstPhase.name,
+    isSpellActive: firstPhase.isSpell,
+    spellType: firstPhase.type,
+    spellDeclareTimer: firstPhase.isSpell ? 140 : 0,
+    hp: firstPhase.hp,
+    maxHp: firstPhase.hp,
+    x: W / 2,
+    y: -50,
+    targetX: W / 2,
+    targetY: 135,
+    enterTimer: 75,
+    timer: 0,
+    moveTimer: 90
+  };
+}
+
+function triggerBossSpellCard(b, phase) {
+  b.spellName = phase.name;
+  b.isSpellActive = phase.isSpell;
+  b.spellType = phase.type;
+  b.hp = phase.hp;
+  b.maxHp = phase.hp;
+  b.timer = 0;
+  b.targetX = W / 2;
+  b.targetY = 130;
+
+  if (phase.isSpell) {
+    b.spellDeclareTimer = 145;
+    game.shakeTimer = 26;
+    soundEngine.playSpell();
+    spawnParticles(b.x, b.y, b.color, 40);
+  }
+}
+
+function updateEnemies() {
+  if (game.timeStopTimer > 0) return;
+
+  const mult = DIFF_MULT[game.diff];
+  for (let i = game.enemies.length - 1; i >= 0; i--) {
+    const en = game.enemies[i];
+    en.age++;
+
+    if (en.type === 'midboss') {
+      if (en.y < 145) {
+        en.y += en.vy;
+      } else {
+        en.x = W / 2 + Math.sin(en.age * 0.03) * 110;
+      }
+      if (en.age > 340) en.y -= 2.2;
+    } else {
+      en.x += en.vx;
+      en.y += en.vy;
+    }
+
+    en.fireTimer--;
+    if (en.fireTimer <= 0 && en.y > 20 && en.y < H - 140) {
+      const aim = Math.atan2(game.player.y - en.y, game.player.x - en.x);
+      if (en.type === 'midboss') {
+        const count = Math.round(10 * mult.density);
+        for (let k = 0; k < count; k++) {
+          const a = aim + ((k - (count - 1) / 2) * 0.16);
+          spawnEnemyBullet(en.x, en.y, Math.cos(a) * 3.1 * mult.speed, Math.sin(a) * 3.1 * mult.speed, '#fde047', 6);
+        }
+        en.fireTimer = 46;
+      } else if (en.type === 'spirit') {
+        for (let s = -1; s <= 1; s++) {
+          const a = aim + s * 0.22;
+          spawnEnemyBullet(en.x, en.y, Math.cos(a) * 2.9 * mult.speed, Math.sin(a) * 2.9 * mult.speed, '#fb7185', 5);
+        }
+        en.fireTimer = 68;
+      } else {
+        spawnEnemyBullet(en.x, en.y, Math.cos(aim) * 2.8 * mult.speed, Math.sin(aim) * 2.8 * mult.speed, en.color, 5);
+        en.fireTimer = 75;
+      }
+    }
+
+    if (en.y > H + 40 || en.y < -60 || en.x < -50 || en.x > W + 50) {
+      game.enemies.splice(i, 1);
+    }
+  }
+}
+
+function updateBoss() {
+  const b = game.boss;
+  if (!b) return;
+
+  if (b.spellDeclareTimer > 0) {
+    b.spellDeclareTimer--;
+  }
+
+  if (b.enterTimer > 0) {
+    b.enterTimer--;
+    b.y += (b.targetY - b.y) * 0.08;
+    return;
+  }
+
+  if (game.timeStopTimer > 0) {
+    game.timeStopTimer--;
+    return;
+  }
+
+  b.timer++;
+  b.moveTimer--;
+  if (b.moveTimer <= 0) {
+    b.targetX = 95 + Math.random() * (W - 190);
+    b.targetY = 95 + Math.random() * 85;
+    b.moveTimer = 120;
+  }
+  b.x += (b.targetX - b.x) * 0.035;
+  b.y += (b.targetY - b.y) * 0.035;
+
+  const mult = DIFF_MULT[game.diff];
+  const t = b.timer;
+  const spd = mult.speed;
+
+  if (!b.isSpellActive) {
+    if (t % 20 === 0) {
+      const ways = Math.round(6 * mult.density);
+      const base = t * 0.05;
+      for (let k = 0; k < ways; k++) {
+        const a = base + (Math.PI * 2 * k) / ways;
+        spawnEnemyBullet(b.x, b.y, Math.cos(a) * 2.7 * spd, Math.sin(a) * 2.7 * spd, b.color, 5);
+      }
+    }
+    if (t % 50 === 0) {
+      const aim = Math.atan2(game.player.y - b.y, game.player.x - b.x);
+      for (let s = -1; s <= 1; s++) {
+        spawnEnemyBullet(b.x, b.y, Math.cos(aim + s * 0.16) * 3.3 * spd, Math.sin(aim + s * 0.16) * 3.3 * spd, '#ffffff', 6);
+      }
+    }
+    return;
+  }
+
+  switch (b.spellType) {
+    case 'spiral4':
+      if (t % 10 === 0) {
+        const base = t * 0.09;
+        for (let k = 0; k < 4; k++) {
+          const a = base + (Math.PI * 2 * k) / 4;
+          spawnEnemyBullet(b.x, b.y, Math.cos(a) * 2.8 * spd, Math.sin(a) * 2.8 * spd, '#fde047', 6);
+        }
+      }
+      if (t % 55 === 0) {
+        const aim = Math.atan2(game.player.y - b.y, game.player.x - b.x);
+        for (let s = -2; s <= 2; s++) {
+          spawnEnemyBullet(b.x, b.y, Math.cos(aim + s * 0.14) * 3.6 * spd, Math.sin(aim + s * 0.14) * 3.6 * spd, '#38bdf8', 7);
+        }
+      }
+      break;
+
+    case 'aimed_fan':
+      if (t % 18 === 0) {
+        const aim = Math.atan2(game.player.y - b.y, game.player.x - b.x);
+        const ways = Math.round(7 * mult.density);
+        for (let i = 0; i < ways; i++) {
+          const a = aim + (i - (ways - 1) / 2) * 0.18;
+          spawnEnemyBullet(b.x, b.y, Math.cos(a) * (2.5 + (i % 2) * 0.7) * spd, Math.sin(a) * (2.5 + (i % 2) * 0.7) * spd, b.color, 5);
+        }
+      }
+      break;
+
+    case 'icicle':
+      if (t % 14 === 0) {
+        for (let side of [-1, 1]) {
+          const a = Math.PI * 0.5 + side * (0.35 + Math.sin(t * 0.05) * 0.3);
+          spawnEnemyBullet(b.x + side * 30, b.y, Math.cos(a) * 3.0 * spd, Math.sin(a) * 3.0 * spd, '#38bdf8', 6);
+        }
+      }
+      if (t % 48 === 0) {
+        const aim = Math.atan2(game.player.y - b.y, game.player.x - b.x);
+        for (let k = -1; k <= 1; k++) {
+          spawnEnemyBullet(b.x, b.y, Math.cos(aim + k * 0.12) * 3.7 * spd, Math.sin(aim + k * 0.12) * 3.7 * spd, '#fde047', 6);
+        }
+      }
+      break;
+
+    case 'freeze':
+      if (t % 90 < 55 && t % 6 === 0) {
+        const a = Math.random() * Math.PI * 2;
+        const v = (1.5 + Math.random() * 2.2) * spd;
+        spawnEnemyBullet(b.x, b.y, Math.cos(a) * v, Math.sin(a) * v, '#7dd3fc', 6, { freezeAt: 55 - (t % 90) });
+      }
+      if (t % 90 === 75) {
+        const aim = Math.atan2(game.player.y - b.y, game.player.x - b.x);
+        for (let k = -2; k <= 2; k++) {
+          spawnEnemyBullet(b.x, b.y, Math.cos(aim + k * 0.15) * 3.5 * spd, Math.sin(aim + k * 0.15) * 3.5 * spd, '#ffffff', 6);
+        }
+      }
+      break;
+
+    case 'rainbow':
+    case 'flower9':
+      if (t % 9 === 0) {
+        const cols = ['#ff1e56', '#fb923c', '#fde047', '#4ade80', '#38bdf8', '#c084fc'];
+        const c = cols[Math.floor(t / 9) % cols.length];
+        const petals = b.spellType === 'flower9' ? 9 : 6;
+        for (let k = 0; k < petals; k++) {
+          const a = t * 0.065 + (Math.PI * 2 * k) / petals;
+          spawnEnemyBullet(b.x, b.y, Math.cos(a) * 2.9 * spd, Math.sin(a) * 2.9 * spd, c, 6);
+        }
+      }
+      break;
+
+    case 'elements':
+    case 'royalflare':
+      if (t % 12 === 0) {
+        const ring = Math.round(12 * mult.density);
+        for (let k = 0; k < ring; k++) {
+          const a = (Math.PI * 2 * k) / ring + Math.sin(t * 0.04) * 0.5;
+          const col = k % 2 === 0 ? b.color : '#fde047';
+          spawnEnemyBullet(b.x, b.y, Math.cos(a) * 2.8 * spd, Math.sin(a) * 2.8 * spd, col, 6);
+        }
+      }
+      break;
+
+    case 'knives':
+      if (t % 14 === 0) {
+        const aim = Math.atan2(game.player.y - b.y, game.player.x - b.x);
+        for (let k = -3; k <= 3; k++) {
+          const a = aim + k * 0.17;
+          spawnEnemyBullet(b.x, b.y, Math.cos(a) * 3.6 * spd, Math.sin(a) * 3.6 * spd, '#e2e8f0', 5, { knife: true });
+        }
+      }
+      break;
+
+    case 'theworld':
+      if (t % 160 === 110) {
+        game.timeStopTimer = 50;
+        for (let k = 0; k < 14; k++) {
+          const ang = (Math.PI * 2 * k) / 14;
+          const sx = game.player.x + Math.cos(ang) * 115;
+          const sy = game.player.y + Math.sin(ang) * 115;
+          const toPlayer = Math.atan2(game.player.y - sy, game.player.x - sx);
+          spawnEnemyBullet(sx, sy, Math.cos(toPlayer) * 3.1 * spd, Math.sin(toPlayer) * 3.1 * spd, '#ff1e56', 5, { knife: true });
+        }
+      } else if (t % 16 === 0) {
+        const a = t * 0.15;
+        for (let k = 0; k < 5; k++) {
+          const ang = a + (Math.PI * 2 * k) / 5;
+          spawnEnemyBullet(b.x, b.y, Math.cos(ang) * 3.0 * spd, Math.sin(ang) * 3.0 * spd, '#94a3b8', 5, { knife: true });
+        }
+      }
+      break;
+
+    case 'gungnir':
+    case 'meister':
+    case 'redmagic':
+      if (t % 10 === 0) {
+        const arms = b.spellType === 'redmagic' ? 7 : 5;
+        for (let k = 0; k < arms; k++) {
+          const a = t * 0.08 + (Math.PI * 2 * k) / arms;
+          spawnEnemyBullet(b.x, b.y, Math.cos(a) * 3.1 * spd, Math.sin(a) * 3.1 * spd, b.color, 6);
+        }
+      }
+      if (t % 42 === 0) {
+        const aim = Math.atan2(game.player.y - b.y, game.player.x - b.x);
+        for (let s = -2; s <= 2; s++) {
+          spawnEnemyBullet(b.x, b.y, Math.cos(aim + s * 0.11) * 4.4 * spd, Math.sin(aim + s * 0.11) * 4.4 * spd, '#fde047', 7);
+        }
+      }
+      break;
+
+    default:
+      if (t % 8 === 0) {
+        const arms = 8;
+        for (let k = 0; k < arms; k++) {
+          const a = Math.sin(t * 0.03) * 1.6 + (Math.PI * 2 * k) / arms;
+          const cols = ['#ff1e56', '#fde047', '#38bdf8', '#4ade80'];
+          spawnEnemyBullet(b.x, b.y, Math.cos(a) * 3.3 * spd, Math.sin(a) * 3.3 * spd, cols[k % 4], 6);
+        }
+      }
+      if (t % 36 === 0) {
+        const aim = Math.atan2(game.player.y - b.y, game.player.x - b.x);
+        for (let s = -3; s <= 3; s++) {
+          spawnEnemyBullet(b.x, b.y, Math.cos(aim + s * 0.13) * 4.1 * spd, Math.sin(aim + s * 0.13) * 4.1 * spd, '#ffffff', 6);
+        }
+      }
+      break;
+  }
+}
+
+function spawnEnemyBullet(x, y, vx, vy, color, r = 5, extra = {}) {
+  game.enemyBullets.push({
+    x, y, vx, vy, color, r,
+    grazed: false,
+    age: 0,
+    ...extra
+  });
+}
+
+// ============================================================================
+// 8. COLLISIONS, WORK MECHANICS & DAMAGE HANDLING
+// ============================================================================
+function updateBulletsAndCollisions() {
+  for (let i = game.playerBullets.length - 1; i >= 0; i--) {
+    const b = game.playerBullets[i];
+
+    if (b.homing) {
+      const target = getNearestTarget(b.x, b.y);
+      if (target) {
+        const ang = Math.atan2(target.y - b.y, target.x - b.x);
+        const spd = Math.hypot(b.vx, b.vy);
+        const curAng = Math.atan2(b.vy, b.vx);
+        let diff = ang - curAng;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        const nextAng = curAng + diff * 0.22;
+        b.vx = Math.cos(nextAng) * spd;
+        b.vy = Math.sin(nextAng) * spd;
+      }
+    }
+
+    b.x += b.vx;
+    b.y += b.vy;
+    if (b.rot !== undefined) b.rot += 0.25;
+
+    if (b.y < -25 || b.y > H + 25 || b.x < -25 || b.x > W + 25) {
+      game.playerBullets.splice(i, 1);
+      continue;
+    }
+
+    let hit = false;
+
+    if (game.boss && game.boss.enterTimer <= 0) {
+      if (Math.hypot(b.x - game.boss.x, b.y - game.boss.y) < 34 + b.r) {
+        damageBoss(b.dmg, true);
+        spawnParticles(b.x, b.y, '#ffb3c6', 3);
+        hit = true;
+      }
+    }
+
+    if (!hit) {
+      for (let j = game.enemies.length - 1; j >= 0; j--) {
+        const en = game.enemies[j];
+        if (Math.hypot(b.x - en.x, b.y - en.y) < en.r + b.r) {
+          damageEnemy(en, b.dmg, true, j);
+          spawnParticles(b.x, b.y, en.color, 3);
+          hit = true;
+          break;
+        }
+      }
+    }
+
+    if (hit) {
+      game.playerBullets.splice(i, 1);
+    }
+  }
+
+  const p = game.player;
+  const hitRadius = 2.6;
+  const grazeRadius = 22.0;
+
+  for (let i = game.enemyBullets.length - 1; i >= 0; i--) {
+    const eb = game.enemyBullets[i];
+    eb.age++;
+
+    if (game.timeStopTimer <= 0) {
+      if (eb.freezeAt && eb.age > eb.freezeAt && eb.age < eb.freezeAt + 28) {
+        // Frozen briefly in midair
+      } else {
+        eb.x += eb.vx;
+        eb.y += eb.vy;
+      }
+    }
+
+    if (eb.x < -30 || eb.x > W + 30 || eb.y < -30 || eb.y > H + 30) {
+      game.enemyBullets.splice(i, 1);
+      continue;
+    }
+
+    const dist = Math.hypot(eb.x - p.x, eb.y - p.y);
+
+    if (!eb.grazed && dist < grazeRadius + eb.r && dist >= hitRadius + eb.r) {
+      eb.grazed = true;
+      game.graze++;
+      game.score += Math.round(250 * DIFF_MULT[game.diff].score);
+      soundEngine.playGraze();
+      spawnParticles(p.x + (eb.x - p.x) * 0.5, p.y + (eb.y - p.y) * 0.5, '#ffffff', 2);
+
+      if (game.workId === 'youyoumu' && !game.cherryBarrier) {
+        game.workMeter = Math.min(100, game.workMeter + 3.5);
+        if (game.workMeter >= 100) {
+          game.cherryBarrier = true;
+          spawnParticles(p.x, p.y, '#f472b6', 18);
+        }
+      } else if (['chireiden', 'seirensen', 'kishinjou'].includes(game.workId)) {
+        game.workMeter = Math.min(100, game.workMeter + 2.5);
+      }
+    }
+
+    if (p.invuln <= 0 && dist < hitRadius + eb.r * 0.72) {
+      game.enemyBullets.splice(i, 1);
+      onPlayerHit();
+      break;
+    }
+  }
+
+  for (let i = game.items.length - 1; i >= 0; i--) {
+    const it = game.items[i];
+    if (it.magnet || Math.hypot(it.x - p.x, it.y - p.y) < 62) {
+      const ang = Math.atan2(p.y - it.y, p.x - it.x);
+      it.x += Math.cos(ang) * 8.5;
+      it.y += Math.sin(ang) * 8.5;
+    } else {
+      it.vy = Math.min(2.6, it.vy + 0.06);
+      it.y += it.vy;
+    }
+
+    if (Math.hypot(it.x - p.x, it.y - p.y) < 20) {
+      soundEngine.playItem();
+      if (it.kind === 'power') {
+        game.power = Math.min(4.0, Number((game.power + 0.1).toFixed(2)));
+        game.score += Math.round(500 * DIFF_MULT[game.diff].score);
+      } else {
+        const meterMult = ['fuujinroku', 'seirensen', 'kishinjou'].includes(game.workId)
+          ? (1 + game.workMeter * 0.01)
+          : 1;
+        game.score += Math.round(2000 * meterMult * DIFF_MULT[game.diff].score);
+        if (['fuujinroku', 'seirensen', 'kishinjou'].includes(game.workId)) {
+          game.workMeter = Math.min(100, game.workMeter + 4);
+        }
+      }
+      game.items.splice(i, 1);
+      continue;
+    }
+
+    if (it.y > H + 25) {
+      game.items.splice(i, 1);
+    }
+  }
+}
+
+function addSpellGauge(amount) {
+  if (game.spellGauge < 100) {
+    game.spellGauge = Math.min(100, Number((game.spellGauge + amount).toFixed(2)));
+  }
+}
+
+function damageEnemy(en, dmg, fromPlayerShot, idxOverride) {
+  en.hp -= dmg;
+  if (fromPlayerShot) {
+    soundEngine.playEnemyHit();
+  }
+  game.score += Math.round(20 * DIFF_MULT[game.diff].score);
+
+  if (en.hp <= 0) {
+    const idx = idxOverride !== undefined ? idxOverride : game.enemies.indexOf(en);
+    if (idx !== -1) game.enemies.splice(idx, 1);
+    addSpellGauge(2);
+    soundEngine.playEnemyKill();
+    spawnParticles(en.x, en.y, en.color, 14);
+    game.score += Math.round((en.type === 'midboss' ? 8000 : 1200) * DIFF_MULT[game.diff].score);
+
+    if (game.workId === 'youyoumu' && !game.cherryBarrier) {
+      game.workMeter = Math.min(100, game.workMeter + 6);
+      if (game.workMeter >= 100) game.cherryBarrier = true;
+    } else if (['seirensen', 'kishinjou'].includes(game.workId)) {
+      game.workMeter = Math.min(100, game.workMeter + 5);
+    }
+
+    const dropCount = en.type === 'midboss' ? 6 : 1;
+    for (let k = 0; k < dropCount; k++) {
+      game.items.push({
+        x: en.x + (Math.random() - 0.5) * 28,
+        y: en.y + (Math.random() - 0.5) * 20,
+        vy: -1.8,
+        kind: (game.power < 4.0 && Math.random() < 0.65) ? 'power' : 'point',
+        magnet: false
+      });
+    }
+  }
+}
+
+function damageBoss(dmg, fromPlayerShot) {
+  const b = game.boss;
+  if (!b) return;
+  b.hp -= dmg;
+  if (fromPlayerShot) {
+    soundEngine.playEnemyHit();
+  }
+  game.score += Math.round(35 * DIFF_MULT[game.diff].score);
+
+  if (b.hp <= 0) {
+    soundEngine.playEnemyKill();
+    game.shakeTimer = 22;
+    spawnParticles(b.x, b.y, b.color, 28);
+    game.enemyBullets.forEach(eb => spawnParticles(eb.x, eb.y, '#fde047', 1));
+    game.enemyBullets = [];
+    game.score += Math.round(25000 * DIFF_MULT[game.diff].score);
+
+    b.phaseIdx++;
+    if (b.phaseIdx < b.phases.length) {
+      triggerBossSpellCard(b, b.phases[b.phaseIdx]);
+      game.timeStopTimer = 0;
+    } else {
+      addSpellGauge(10);
+      spawnParticles(b.x, b.y, '#ffffff', 45);
+      for (let k = 0; k < 12; k++) {
+        game.items.push({
+          x: b.x + (Math.random() - 0.5) * 80,
+          y: b.y + (Math.random() - 0.5) * 50,
+          vy: -2.2,
+          kind: k % 2 === 0 ? 'power' : 'point',
+          magnet: true
+        });
+      }
+      game.boss = null;
+      game.timeStopTimer = 0;
+      game.stageClearTimer = 170;
+      game.score += Math.round(50000 * (game.stageIdx + 1) * DIFF_MULT[game.diff].score);
+    }
+  }
+}
+
+function onPlayerHit() {
+  if (game.workId === 'youyoumu' && game.cherryBarrier) {
+    game.cherryBarrier = false;
+    game.workMeter = 0;
+    game.player.invuln = 110;
+    game.shakeTimer = 18;
+    soundEngine.playSpell();
+    spawnParticles(game.player.x, game.player.y, '#f472b6', 32);
+    game.enemyBullets = [];
+    return;
+  }
+
+  soundEngine.playPichuun();
+  game.shakeTimer = 28;
+  spawnParticles(game.player.x, game.player.y, '#ff1e56', 36);
+  game.lives--;
+  game.power = Math.max(1.0, Number((game.power - 0.5).toFixed(2)));
+  if (['fuujinroku', 'kishinjou'].includes(game.workId)) {
+    game.workMeter = Math.max(0, game.workMeter - 30);
+  }
+  if (game.lives <= 0) {
+    game.lives = 0;
+    recordBestScore(game.workId, game.diff, game.score);
+    updateUI();
+    game.state = 'GAMEOVER';
+    soundEngine.stopBgm();
+    const w = WORKS_DB[game.workId];
+    showEndOverlay('GAME OVER', `${w.title}の異変は解決しなかった……`, true);
+  } else {
+    resetPlayerPos();
+  }
+}
+
+function showEndOverlay(title, sub, isGameOver) {
+  const titleEl = document.getElementById('stateTitle');
+  const bigEl = document.getElementById('stateBigBanner');
+  if (isGameOver) {
+    titleEl.style.display = 'block';
+    titleEl.style.fontSize = '18px';
+    titleEl.textContent = title;
+    bigEl.style.display = 'block';
+  } else {
+    titleEl.style.display = 'block';
+    titleEl.style.fontSize = '26px';
+    titleEl.textContent = title;
+    bigEl.style.display = 'none';
+  }
+  document.getElementById('stateSub').textContent = sub;
+  document.getElementById('stateScore').textContent = 'FINAL SCORE: ' + String(game.score).padStart(9, '0');
+  document.getElementById('statePrimaryBtn').textContent = 'PLAY AGAIN';
+  document.getElementById('stateOverlay').classList.remove('hidden');
+}
+
+function spawnParticles(x, y, color, count) {
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 1 + Math.random() * 4.5;
+    game.particles.push({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      life: 18 + Math.floor(Math.random() * 16),
+      maxLife: 34,
+      color,
+      r: 2 + Math.random() * 2.5
+    });
+  }
+}
+
+function updateParticles() {
+  for (let i = game.particles.length - 1; i >= 0; i--) {
+    const pt = game.particles[i];
+    pt.x += pt.vx;
+    pt.y += pt.vy;
+    pt.vx *= 0.94;
+    pt.vy *= 0.94;
+    pt.life--;
+    if (pt.life <= 0) game.particles.splice(i, 1);
+  }
+}
+
+// ============================================================================
+// 9. RENDERING ENGINE (6-WORK BACKDROPS, SPRITES & SPELL CUT-INS)
+// ============================================================================
+function render() {
+  game.animFrame++;
+  const work = WORKS_DB[game.workId] || WORKS_DB.koumakyou;
+  const st = work.stages[game.stageIdx] || work.stages[0];
+
+  ctx.save();
+  if (game.shakeTimer > 0) {
+    game.shakeTimer--;
+    ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
+  }
+
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, st.bgTop);
+  grad.addColorStop(1, st.bgBot);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  if (game.timeStopTimer <= 0) {
+    game.bgScroll = (game.bgScroll + 1.4) % 64;
+  }
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+  ctx.lineWidth = 1;
+  for (let y = game.bgScroll - 64; y < H; y += 64) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(W, y);
+    ctx.stroke();
+  }
+  for (let x = 0; x <= W; x += 64) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, H);
+    ctx.stroke();
+  }
+
+  renderWorkBackdrop(work, st);
+
+  if (game.boss && game.boss.isSpellActive) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(8, 0, 14, 0.52)';
+    ctx.fillRect(0, 0, W, H);
+    drawMagicCircle(game.boss.x, game.boss.y, 140, -game.boss.timer * 0.025, game.boss.color, 0.55);
+    ctx.restore();
+  }
+
+  renderActiveSpellEffects();
+
+  game.items.forEach(it => {
+    ctx.fillStyle = it.kind === 'power' ? '#ff1e56' : '#38bdf8';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(it.x - 6, it.y - 6, 12, 12);
+    ctx.strokeRect(it.x - 6, it.y - 6, 12, 12);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 9px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(it.kind === 'power' ? 'P' : '点', it.x, it.y + 3);
+  });
+
+  game.playerBullets.forEach(b => {
+    ctx.save();
+    if (b.kind === 'reimu_main') {
+      ctx.fillStyle = 'rgba(255, 77, 121, 0.85)';
+      ctx.fillRect(b.x - 3.5, b.y - 11, 7, 22);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(b.x - 1.5, b.y - 9, 3, 18);
+    } else if (b.kind === 'reimu_needle') {
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y - 15);
+      ctx.lineTo(b.x - 3, b.y + 9);
+      ctx.lineTo(b.x + 3, b.y + 9);
+      ctx.closePath();
+      ctx.fill();
+    } else if (b.kind === 'marisa_laser') {
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
+      ctx.fillRect(b.x - 4, b.y - 16, 8, 32);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(b.x - 1.5, b.y - 16, 3, 32);
+    } else if (b.kind === 'beginner_homing') {
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(b.x - 3, b.y - 10, 6, 20);
+    }
+    ctx.restore();
+  });
+
+  game.enemies.forEach(en => {
+    drawFairySprite(en);
+  });
+
+  if (game.boss) {
+    renderBoss(game.boss);
+  }
+
+  if (game.state === 'PLAYING') {
+    renderPlayer();
+  }
+
+  game.enemyBullets.forEach(eb => {
+    ctx.save();
+    ctx.translate(eb.x, eb.y);
+    if (eb.knife) {
+      const ang = Math.atan2(eb.vy, eb.vx);
+      ctx.rotate(ang);
+      ctx.fillStyle = eb.color;
+      ctx.beginPath();
+      ctx.moveTo(9, 0);
+      ctx.lineTo(-7, -3.5);
+      ctx.lineTo(-4, 0);
+      ctx.lineTo(-7, 3.5);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillStyle = eb.color;
+      ctx.beginPath();
+      ctx.arc(0, 0, eb.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, 0, eb.r * 0.48, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  });
+
+  game.particles.forEach(pt => {
+    ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+    ctx.fillStyle = pt.color;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+
+  if (game.timeStopTimer > 0) {
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 16px serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('TIME STOP', W / 2, H / 2);
+  }
+
+  if (game.boss && game.boss.isSpellActive && game.boss.spellDeclareTimer > 0) {
+    renderBossSpellBanner(game.boss);
+  }
+
+  if (game.stageBannerTimer > 0) {
+    const alpha = Math.min(1, game.stageBannerTimer / 30);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = 'rgba(15, 3, 8, 0.72)';
+    ctx.fillRect(0, 222, W, 80);
+    ctx.fillStyle = work.themeAccent;
+    ctx.font = 'bold 12px serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(work.title, W / 2, 242);
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 23px serif';
+    ctx.fillText(st.name, W / 2, 268);
+    ctx.fillStyle = '#ffccd5';
+    ctx.font = '13px serif';
+    ctx.fillText(st.subtitle, W / 2, 290);
+    ctx.restore();
+  }
+
+  if (game.stageClearTimer > 0) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 3, 8, 0.75)';
+    ctx.fillRect(0, 220, W, 90);
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 26px serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(st.name + ' CLEAR!', W / 2, 258);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '14px serif';
+    const nextMsg = (game.stageIdx + 1 < work.stages.length)
+      ? '次のステージへ進行します……'
+      : '全ステージ制覇！エンディングへ……';
+    ctx.fillText(nextMsg, W / 2, 288);
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function renderWorkBackdrop(work, st) {
+  ctx.save();
+  if (work.bgEffect === 'scarlet_mist') {
+    ctx.fillStyle = st.num >= 6 ? 'rgba(225, 29, 72, 0.22)' : 'rgba(225, 29, 72, 0.08)';
+    ctx.beginPath();
+    ctx.arc(W / 2, 165, 115, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (work.bgEffect === 'sakura') {
+    ctx.strokeStyle = 'rgba(244, 114, 182, 0.14)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(W / 2, 175, 130, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (work.bgEffect === 'autumn_leaves') {
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.1)';
+    ctx.fillRect(W / 2 - 110, 110, 220, 12);
+    ctx.fillRect(W / 2 - 90, 136, 180, 8);
+    ctx.fillRect(W / 2 - 65, 110, 12, 140);
+    ctx.fillRect(W / 2 + 53, 110, 12, 140);
+  } else if (work.bgEffect === 'subterranean') {
+    const g = ctx.createRadialGradient(W / 2, 170, 10, W / 2, 170, 140);
+    g.addColorStop(0, 'rgba(253, 224, 71, 0.25)');
+    g.addColorStop(0.5, 'rgba(220, 38, 38, 0.15)');
+    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(W / 2, 170, 140, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (work.bgEffect === 'ufo_aura') {
+    // Blooming Flower Mandala Silhouette
+    ctx.strokeStyle = 'rgba(192, 132, 252, 0.18)';
+    ctx.lineWidth = 2;
+    for (let k = 0; k < 8; k++) {
+      const a = (Math.PI * 2 * k) / 8 + game.animFrame * 0.004;
+      ctx.beginPath();
+      ctx.arc(W / 2 + Math.cos(a) * 55, 170 + Math.sin(a) * 55, 55, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  } else if (work.bgEffect === 'mallet_stars') {
+    // Miracle Mallet & Inverted Castle Silhouette
+    ctx.strokeStyle = 'rgba(96, 165, 250, 0.2)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(W / 2 - 80, 105, 160, 75);
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - 95, 105);
+    ctx.lineTo(W / 2, 195);
+    ctx.lineTo(W / 2 + 95, 105);
+    ctx.stroke();
+  }
+
+  game.ambientParticles.forEach(ap => {
+    ap.x += ap.vx;
+    ap.y += ap.vy;
+    ap.rot += ap.vrot;
+    if (ap.y > H + 10) { ap.y = -10; ap.x = Math.random() * W; }
+    if (ap.x < -10) ap.x = W + 10;
+    if (ap.x > W + 10) ap.x = -10;
+
+    ctx.save();
+    ctx.translate(ap.x, ap.y);
+    ctx.rotate(ap.rot);
+    if (work.bgEffect === 'sakura' || work.bgEffect === 'ufo_aura') {
+      ctx.fillStyle = work.bgEffect === 'ufo_aura'
+        ? 'rgba(216, 180, 254, 0.45)'
+        : 'rgba(251, 207, 232, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, ap.size, ap.size * 0.55, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (work.bgEffect === 'autumn_leaves') {
+      ctx.fillStyle = 'rgba(251, 146, 60, 0.42)';
+      ctx.fillRect(-ap.size / 2, -ap.size / 2, ap.size, ap.size);
+    } else if (work.bgEffect === 'subterranean') {
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.35)';
+      ctx.beginPath();
+      ctx.arc(0, 0, ap.size * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (work.bgEffect === 'mallet_stars') {
+      ctx.fillStyle = 'rgba(147, 197, 253, 0.45)';
+      ctx.fillRect(-ap.size * 0.4, -ap.size * 0.4, ap.size * 0.8, ap.size * 0.8);
+    } else {
+      ctx.fillStyle = 'rgba(255, 77, 121, 0.28)';
+      ctx.beginPath();
+      ctx.arc(0, 0, ap.size * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  });
+  ctx.restore();
+}
+
+function drawMagicCircle(x, y, radius, angle, color, alpha = 0.6) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 10;
+
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 0.84, 0, Math.PI * 2);
+  ctx.stroke();
+
+  for (let rot = 0; rot < 2; rot++) {
+    ctx.beginPath();
+    for (let i = 0; i < 3; i++) {
+      const a = (Math.PI * 2 * i) / 3 + (rot * Math.PI) / 3;
+      const px = Math.cos(a) * radius * 0.84;
+      const py = Math.sin(a) * radius * 0.84;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawFairySprite(en) {
+  ctx.save();
+  ctx.translate(en.x, en.y);
+  const flap = Math.sin(en.age * 0.35) * 0.25;
+  const scale = en.type === 'midboss' ? 1.55 : 1.0;
+  ctx.scale(scale, scale);
+
+  ctx.fillStyle = 'rgba(224, 242, 254, 0.55)';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1;
+  for (let side of [-1, 1]) {
+    ctx.save();
+    ctx.scale(side, 1);
+    ctx.rotate(flap);
+    ctx.beginPath();
+    ctx.ellipse(11, -3, 11, 4.5, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(9, 4, 8, 3.2, 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.fillStyle = en.color;
+  ctx.beginPath();
+  ctx.moveTo(-9, 12);
+  ctx.lineTo(9, 12);
+  ctx.lineTo(5, -2);
+  ctx.lineTo(-5, -2);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(-3.5, 1, 7, 9);
+
+  ctx.fillStyle = '#fef08a';
+  ctx.beginPath();
+  ctx.arc(0, -7, 6.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#ff1e56';
+  ctx.beginPath();
+  ctx.arc(0, -13, 2.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function renderPlayer() {
+  const p = game.player;
+  const flutter = Math.sin(game.animFrame * 0.22);
+  const isBeginner = game.diff === 'BEGINNER';
+
+  if (p.invuln > 0 && Math.floor(p.invuln / 4) % 2 === 0) {
+    ctx.globalAlpha = 0.55;
+  }
+
+  if (game.workId === 'youyoumu' && game.cherryBarrier) {
+    ctx.save();
+    ctx.strokeStyle = '#f472b6';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 26, game.animFrame * 0.05, game.animFrame * 0.05 + Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  [p.optLeft, p.optRight].forEach(opt => {
+    ctx.save();
+    ctx.globalAlpha *= (0.55 + 0.45 * p.focusBlend);
+    if (game.char === 'reimu') {
+      drawYinYangOrb(opt.x, opt.y, 9.5, opt.angle, p.focusBlend > 0.5);
+    } else {
+      drawMiniHakkero(opt.x, opt.y, 10, opt.angle, p.focusBlend > 0.5);
+    }
+    ctx.restore();
+  });
+
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.tilt);
+
+  if (game.char === 'reimu') {
+    ctx.fillStyle = '#1f1218';
+    ctx.beginPath();
+    ctx.moveTo(-10, -10);
+    ctx.quadraticCurveTo(-15 - flutter * 2, 8, -11 + flutter * 2, 22);
+    ctx.lineTo(11 + flutter * 2, 22);
+    ctx.quadraticCurveTo(15 - flutter * 2, 8, 10, -10);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#e11d48';
+    ctx.strokeStyle = '#881337';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-2, -13);
+    ctx.lineTo(-17, -21 + flutter * 2);
+    ctx.lineTo(-14, -8 + flutter);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(2, -13);
+    ctx.lineTo(17, -21 - flutter * 2);
+    ctx.lineTo(14, -8 - flutter);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.moveTo(-14, 18);
+    ctx.lineTo(14, 18);
+    ctx.lineTo(8, -1);
+    ctx.lineTo(-8, -1);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = '#991b1b';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-4, 1);
+    ctx.lineTo(-6, 18);
+    ctx.moveTo(4, 1);
+    ctx.lineTo(6, 18);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(-8, -1);
+    ctx.lineTo(8, -1);
+    ctx.lineTo(6, -9);
+    ctx.lineTo(-6, -9);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(-7, -7);
+    ctx.lineTo(-16, 4 + flutter);
+    ctx.lineTo(-10, 7 + flutter);
+    ctx.lineTo(-6, -2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(-15, 2 + flutter, 5, 3);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(7, -7);
+    ctx.lineTo(16, 4 - flutter);
+    ctx.lineTo(10, 7 - flutter);
+    ctx.lineTo(6, -2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(10, 2 - flutter, 5, 3);
+
+    ctx.fillStyle = '#ffe4e6';
+    ctx.beginPath();
+    ctx.arc(0, -12, 6.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#1f1218';
+    ctx.beginPath();
+    ctx.arc(0, -13, 7, Math.PI, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(-8, -13, 3, 12);
+    ctx.fillRect(5, -13, 3, 12);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(-8.5, -6, 4, 2);
+    ctx.fillRect(4.5, -6, 4, 2);
+  } else {
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.moveTo(-11, -10);
+    ctx.quadraticCurveTo(-16 - flutter * 2, 6, -12 + flutter * 2, 20);
+    ctx.lineTo(12 + flutter * 2, 20);
+    ctx.quadraticCurveTo(16 - flutter * 2, 6, 11, -10);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#111827';
+    ctx.beginPath();
+    ctx.moveTo(-15, 18);
+    ctx.lineTo(15, 18);
+    ctx.lineTo(8, -3);
+    ctx.lineTo(-8, -3);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(-14, 15, 28, 3);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(-7, 15);
+    ctx.lineTo(7, 15);
+    ctx.lineTo(5, 0);
+    ctx.lineTo(-5, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(-9, -4, 4, 0, Math.PI * 2);
+    ctx.arc(9, -4, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fef3c7';
+    ctx.beginPath();
+    ctx.arc(0, -10, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(-8, -11, 3, 13);
+    ctx.fillRect(5, -11, 3, 13);
+    ctx.fillStyle = '#ff1e56';
+    ctx.fillRect(-8.5, -1, 4, 2);
+
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.ellipse(0, -13, 17, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(-11, -13);
+    ctx.lineTo(3, -28 + flutter);
+    ctx.lineTo(11, -13);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(-10, -15, 20, 3);
+    ctx.beginPath();
+    ctx.moveTo(-6, -14);
+    ctx.lineTo(-13, -18);
+    ctx.lineTo(-11, -11);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  if (isBeginner || p.focusBlend > 0.15) {
+    ctx.save();
+    ctx.globalAlpha = isBeginner ? 1.0 : p.focusBlend;
+    ctx.strokeStyle = isBeginner ? '#38bdf8' : '#ff1e56';
+    ctx.lineWidth = isBeginner ? 2.5 : 2;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, isBeginner ? 9.5 : 7.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = isBeginner ? '#fde047' : '#ffffff';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, isBeginner ? 4.2 : 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  if (game.spellGauge > 0) {
+    ctx.save();
+    ctx.strokeStyle = game.spellGauge >= 100 ? '#fde047' : 'rgba(56, 189, 248, 0.65)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 22, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * (game.spellGauge / 100)));
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.globalAlpha = 1;
+}
+
+function drawYinYangOrb(x, y, r, angle, active) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  if (active) {
+    ctx.shadowColor = '#ff1e56';
+    ctx.shadowBlur = 12;
+  }
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath();
+  ctx.arc(0, 0, r, -Math.PI / 2, Math.PI / 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath();
+  ctx.arc(0, -r / 2, r / 2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(0, r / 2, r / 2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(0, -r / 2, r * 0.18, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath();
+  ctx.arc(0, r / 2, r * 0.18, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = '#ffccd5';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawMiniHakkero(x, y, r, angle, active) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  if (active) {
+    ctx.shadowColor = '#fde047';
+    ctx.shadowBlur = 12;
+  }
+  ctx.fillStyle = '#1e293b';
+  ctx.strokeStyle = '#fde047';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = (Math.PI * 2 * i) / 8;
+    const px = Math.cos(a) * r;
+    const py = Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#fef08a';
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function renderBoss(b) {
+  const floatY = Math.sin(game.animFrame * 0.08) * 3;
+  ctx.save();
+  ctx.translate(b.x, b.y + floatY);
+
+  drawMagicCircle(0, 0, 58, b.timer * 0.025, b.color, b.isSpellActive ? 0.7 : 0.35);
+
+  if (b.id === 'remilia') {
+    ctx.fillStyle = '#1e1b4b';
+    ctx.strokeStyle = '#ff1e56';
+    ctx.lineWidth = 1.5;
+    for (let s of [-1, 1]) {
+      ctx.save();
+      ctx.scale(s, 1);
+      ctx.beginPath();
+      ctx.moveTo(6, -2);
+      ctx.quadraticCurveTo(32, -26, 52, -10);
+      ctx.lineTo(40, 6);
+      ctx.lineTo(26, 2);
+      ctx.lineTo(16, 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+  } else if (b.id === 'flandre') {
+    const wingCols = ['#38bdf8', '#818cf8', '#e879f9', '#ff1e56', '#fb923c', '#fde047', '#4ade80'];
+    for (let s of [-1, 1]) {
+      ctx.save();
+      ctx.scale(s, 1);
+      ctx.strokeStyle = '#1f2937';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(6, 0);
+      ctx.lineTo(54, -8);
+      ctx.stroke();
+      for (let k = 0; k < 7; k++) {
+        const cx = 14 + k * 6.5;
+        const cy = -2 - k * 1.1;
+        ctx.fillStyle = wingCols[k];
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 11);
+        ctx.lineTo(cx + 3.5, cy);
+        ctx.lineTo(cx, cy + 11);
+        ctx.lineTo(cx - 3.5, cy);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  } else if (b.id === 'cirno') {
+    ctx.fillStyle = 'rgba(125, 211, 252, 0.75)';
+    for (let s of [-1, 1]) {
+      ctx.save();
+      ctx.scale(s, 1);
+      for (let k = -1; k <= 1; k++) {
+        ctx.save();
+        ctx.rotate(k * 0.35);
+        ctx.beginPath();
+        ctx.moveTo(8, 0);
+        ctx.lineTo(42, -6);
+        ctx.lineTo(48, 0);
+        ctx.lineTo(42, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+  } else if (b.id === 'kanako') {
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([8, 4]);
+    ctx.beginPath();
+    ctx.arc(0, -4, 34, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  } else if (b.id === 'utsuho') {
+    ctx.fillStyle = '#111827';
+    for (let s of [-1, 1]) {
+      ctx.save();
+      ctx.scale(s, 1);
+      ctx.beginPath();
+      ctx.moveTo(8, 0);
+      ctx.lineTo(52, -16);
+      ctx.lineTo(44, 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle = 'rgba(253, 224, 71, 0.75)';
+    ctx.beginPath();
+    ctx.arc(24, 4, 10, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (b.id === 'yuuka') {
+    // Sunflower Parasol
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(22, -10, 16, Math.PI, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(22, -10);
+    ctx.lineTo(14, 16);
+    ctx.stroke();
+  } else if (b.id === 'shinmyoumaru') {
+    // Miracle Mallet (Uchide no Kozuchi)
+    ctx.fillStyle = '#fbbf24';
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(22, 4, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = b.dress;
+  ctx.beginPath();
+  ctx.moveTo(-20, 24);
+  ctx.lineTo(20, 24);
+  ctx.lineTo(11, -6);
+  ctx.lineTo(-11, -6);
+  ctx.closePath();
+  ctx.fill();
+
+  if (['sakuya', 'remilia', 'flandre', 'alice', 'sanae', 'shinmyoumaru'].includes(b.id)) {
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(-9, 22);
+    ctx.lineTo(9, 22);
+    ctx.lineTo(6, -2);
+    ctx.lineTo(-6, -2);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  ctx.fillStyle = b.hair;
+  ctx.beginPath();
+  ctx.arc(0, -13, 12, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffe4e6';
+  ctx.beginPath();
+  ctx.arc(0, -11, 8.5, 0, Math.PI);
+  ctx.fill();
+
+  if (['remilia', 'flandre', 'patchouli', 'yuyuko', 'medicine'].includes(b.id)) {
+    ctx.fillStyle = b.id === 'patchouli' ? '#e9d5ff' : '#fbcfe8';
+    ctx.beginPath();
+    ctx.ellipse(0, -21, 14, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ff1e56';
+    ctx.beginPath();
+    ctx.arc(-8, -21, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (['suwako', 'koishi', 'eiki'].includes(b.id)) {
+    ctx.fillStyle = b.id === 'suwako' ? '#a16207' : (b.id === 'eiki' ? '#065f46' : '#1f2937');
+    ctx.beginPath();
+    ctx.ellipse(0, -20, 16, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, -23, 9, Math.PI, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.fillStyle = b.color;
+    ctx.beginPath();
+    ctx.moveTo(0, -22);
+    ctx.lineTo(-11, -28);
+    ctx.lineTo(-8, -18);
+    ctx.moveTo(0, -22);
+    ctx.lineTo(11, -28);
+    ctx.lineTo(8, -18);
+    ctx.fill();
+  }
+
+  ctx.restore();
+
+  const hpRatio = Math.max(0, b.hp / b.maxHp);
+  ctx.save();
+  ctx.fillStyle = 'rgba(10, 2, 5, 0.78)';
+  ctx.fillRect(14, 10, W - 28, 36);
+
+  ctx.fillStyle = b.isSpellActive ? '#fde047' : '#e2e8f0';
+  ctx.font = 'bold 12px serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`${b.name}  -  ${b.spellName}`, 20, 24);
+
+  const remPhases = b.phases.length - b.phaseIdx;
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#ff758f';
+  ctx.fillText('★'.repeat(remPhases), W - 20, 24);
+
+  ctx.fillStyle = '#290812';
+  ctx.fillRect(20, 31, W - 40, 7);
+  ctx.fillStyle = b.isSpellActive ? '#ff1e56' : b.color;
+  ctx.fillRect(20, 31, (W - 40) * hpRatio, 7);
+  ctx.restore();
+}
+
+function renderActiveSpellEffects() {
+  const sp = game.activeSpell;
+  if (!sp) return;
+  const elapsed = sp.maxTimer - sp.timer;
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(4, 0, 14, 0.56)';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.translate(game.player.x, game.player.y);
+  ctx.strokeStyle = sp.type === 'reimu' ? 'rgba(255, 77, 121, 0.25)' : 'rgba(253, 224, 71, 0.25)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 24; i++) {
+    const a = (Math.PI * 2 * i) / 24 + elapsed * 0.03;
+    const r1 = 60 + ((elapsed * 14 + i * 23) % 240);
+    const r2 = r1 + 90;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+    ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  sp.shockwaves.forEach(sw => {
+    if (sw.alpha > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = sw.alpha;
+      ctx.strokeStyle = sw.color;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  });
+
+  const themeCol = sp.type === 'reimu' ? '#ff1e56' : '#fde047';
+  drawMagicCircle(game.player.x, game.player.y, 130, elapsed * 0.05, themeCol, 0.65);
+  drawMagicCircle(game.player.x, game.player.y, 85, -elapsed * 0.08, '#ffffff', 0.45);
+
+  if (sp.type === 'reimu') {
+    sp.orbs.forEach(orb => {
+      if (orb.trail.length > 1) {
+        ctx.save();
+        for (let k = 1; k < orb.trail.length; k++) {
+          ctx.strokeStyle = orb.color;
+          ctx.globalAlpha = (k / orb.trail.length) * 0.55;
+          ctx.lineWidth = (k / orb.trail.length) * 16;
+          ctx.beginPath();
+          ctx.moveTo(orb.trail[k - 1].x, orb.trail[k - 1].y);
+          ctx.lineTo(orb.trail[k].x, orb.trail[k].y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      const g = ctx.createRadialGradient(orb.x, orb.y, 4, orb.x, orb.y, 42);
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.35, orb.color);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(orb.x, orb.y, 42, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  } else {
+    const pulse = 1 + Math.sin(sp.timer * 0.7) * 0.16;
+    const beamW = 164 * pulse;
+    const rainbow = ctx.createLinearGradient(sp.x - beamW / 2, 0, sp.x + beamW / 2, 0);
+    rainbow.addColorStop(0.0, 'rgba(255, 30, 86, 0.0)');
+    rainbow.addColorStop(0.15, 'rgba(255, 30, 86, 0.65)');
+    rainbow.addColorStop(0.3, 'rgba(253, 224, 71, 0.85)');
+    rainbow.addColorStop(0.5, 'rgba(255, 255, 255, 1.0)');
+    rainbow.addColorStop(0.7, 'rgba(56, 189, 248, 0.85)');
+    rainbow.addColorStop(0.85, 'rgba(192, 132, 252, 0.65)');
+    rainbow.addColorStop(1.0, 'rgba(192, 132, 252, 0.0)');
+
+    ctx.fillStyle = rainbow;
+    ctx.fillRect(sp.x - beamW / 2, 0, beamW, sp.y);
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+    ctx.fillRect(sp.x - beamW * 0.24, 0, beamW * 0.48, sp.y);
+
+    const muzzle = ctx.createRadialGradient(sp.x, sp.y, 4, sp.x, sp.y, 75 * pulse);
+    muzzle.addColorStop(0, '#ffffff');
+    muzzle.addColorStop(0.5, 'rgba(253, 224, 71, 0.8)');
+    muzzle.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = muzzle;
+    ctx.beginPath();
+    ctx.arc(sp.x, sp.y, 75 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  if (elapsed < 95) {
+    const cutAlpha = elapsed < 12 ? elapsed / 12 : (elapsed > 75 ? (95 - elapsed) / 20 : 1);
+    const slideOffset = Math.max(0, (18 - elapsed) * 14);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, cutAlpha);
+
+    const stripY = H - 230;
+    const stripGrad = ctx.createLinearGradient(0, stripY, W, stripY + 90);
+    if (sp.type === 'reimu') {
+      stripGrad.addColorStop(0, 'rgba(180, 15, 50, 0.88)');
+      stripGrad.addColorStop(1, 'rgba(30, 5, 15, 0.94)');
+    } else {
+      stripGrad.addColorStop(0, 'rgba(180, 130, 10, 0.88)');
+      stripGrad.addColorStop(1, 'rgba(25, 20, 5, 0.94)');
+    }
+    ctx.fillStyle = stripGrad;
+    ctx.fillRect(0, stripY, W, 92);
+
+    ctx.strokeStyle = themeCol;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, stripY);
+    ctx.lineTo(W, stripY);
+    ctx.moveTo(0, stripY + 92);
+    ctx.lineTo(W, stripY + 92);
+    ctx.stroke();
+
+    drawCutInPortrait(75 - slideOffset, stripY + 46, sp.type);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = themeCol;
+    ctx.font = 'bold 12px monospace';
+    ctx.fillText('SPELL CARD ACTIVATED // ' + sp.subTitle, W - 20 + slideOffset, stripY + 28);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = themeCol;
+    ctx.shadowBlur = 14;
+    ctx.font = 'bold 21px serif';
+    ctx.fillText(sp.name, W - 20 + slideOffset, stripY + 66);
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function drawCutInPortrait(cx, cy, charType) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(2.1, 2.1);
+
+  if (charType === 'reimu') {
+    ctx.fillStyle = '#ff1e56';
+    ctx.beginPath();
+    ctx.moveTo(0, -10);
+    ctx.lineTo(-18, -18);
+    ctx.lineTo(-14, -4);
+    ctx.moveTo(0, -10);
+    ctx.lineTo(18, -18);
+    ctx.lineTo(14, -4);
+    ctx.fill();
+
+    ctx.fillStyle = '#1f1218';
+    ctx.beginPath();
+    ctx.arc(0, -4, 11, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffe4e6';
+    ctx.beginPath();
+    ctx.arc(0, -3, 8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(-4.5, -4, 2.5, 3);
+    ctx.fillRect(2, -4, 2.5, 3);
+
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.moveTo(-13, 18);
+    ctx.lineTo(13, 18);
+    ctx.lineTo(8, 5);
+    ctx.lineTo(-8, 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(-7, 5, 14, 5);
+  } else {
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.ellipse(0, -9, 18, 4, -0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-11, -9);
+    ctx.lineTo(2, -23);
+    ctx.lineTo(11, -9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(-10, -11, 20, 2.5);
+
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.arc(0, -2, 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fef3c7';
+    ctx.beginPath();
+    ctx.arc(0, -2, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ca8a04';
+    ctx.fillRect(-4, -3, 2.5, 3);
+    ctx.fillRect(1.5, -3, 2.5, 3);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.moveTo(-13, 18);
+    ctx.lineTo(13, 18);
+    ctx.lineTo(8, 5);
+    ctx.lineTo(-8, 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(-6, 5, 12, 4);
+  }
+  ctx.restore();
+}
+
+function renderBossSpellBanner(b) {
+  const elapsed = 145 - b.spellDeclareTimer;
+  const alpha = elapsed < 15 ? elapsed / 15 : (b.spellDeclareTimer < 25 ? b.spellDeclareTimer / 25 : 1);
+  const slideX = Math.max(0, (18 - elapsed) * 12);
+
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, alpha);
+
+  const grad = ctx.createLinearGradient(0, 56, W, 56);
+  grad.addColorStop(0, 'rgba(15, 2, 10, 0.94)');
+  grad.addColorStop(0.65, 'rgba(105, 14, 38, 0.88)');
+  grad.addColorStop(1, 'rgba(15, 2, 10, 0.25)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 54, W, 54);
+
+  ctx.strokeStyle = b.color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, 54);
+  ctx.lineTo(W, 54);
+  ctx.moveTo(0, 108);
+  ctx.lineTo(W, 108);
+  ctx.stroke();
+
+  ctx.save();
+  ctx.translate(42 - slideX, 81);
+  ctx.fillStyle = b.hair;
+  ctx.beginPath();
+  ctx.arc(0, 0, 18, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffe4e6';
+  ctx.beginPath();
+  ctx.arc(0, 2, 13, 0, Math.PI);
+  ctx.fill();
+  ctx.strokeStyle = b.color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, 20, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = '#ffccd5';
+  ctx.font = 'bold 11px monospace';
+  ctx.textAlign = 'right';
+  ctx.fillText('BOSS SPELL CARD // ' + b.title, W - 18 + slideX, 72);
+
+  ctx.fillStyle = '#fde047';
+  ctx.shadowColor = b.color;
+  ctx.shadowBlur = 10;
+  ctx.font = 'bold 18px serif';
+  ctx.fillText(b.spellName, W - 18 + slideX, 97);
+  ctx.restore();
+}
+
+// ============================================================================
+// 10. SIDEBAR UI SYNC & FIXED 60FPS MAIN LOOP
+// ============================================================================
+function updateUI() {
+  const activeWorkId = game.state === 'PLAYING' ? game.workId : selectedWorkId;
+  const activeDiff = game.state === 'PLAYING' ? game.diff : selectedDifficulty;
+  const work = WORKS_DB[activeWorkId] || WORKS_DB.koumakyou;
+  const st = work.stages[game.stageIdx] || work.stages[0];
+
+  if (game.score > 0) {
+    recordBestScore(game.workId, game.diff, game.score);
+  }
+  const currentBest = getBestScore(activeWorkId, activeDiff);
+
+  document.getElementById('uiDiff').textContent = DIFF_LABELS[activeDiff] || activeDiff;
+  document.getElementById('uiStage').textContent = st.name;
+  document.getElementById('uiHiScore').textContent = String(currentBest).padStart(9, '0');
+  document.getElementById('uiScore').textContent = String(game.score).padStart(9, '0');
+  document.getElementById('uiLives').textContent = '★'.repeat(Math.max(0, game.lives));
+  document.getElementById('uiPower').textContent = game.power.toFixed(2) + ' / 4.00';
+  document.getElementById('uiGraze').textContent = String(game.graze);
+
+  if (game.workId === 'youyoumu') {
+    document.getElementById('mechVal').textContent = game.cherryBarrier ? '結界展開中!' : Math.floor(game.workMeter) + '%';
+  } else {
+    document.getElementById('mechVal').textContent = Math.floor(game.workMeter) + '%';
+  }
+
+  const pct = Math.floor(game.spellGauge);
+  document.getElementById('uiSpellPct').textContent = pct + '%';
+  const bar = document.getElementById('uiSpellBar');
+  bar.style.width = pct + '%';
+  bar.classList.toggle('ready', pct >= 100);
+}
+
+let lastTime = performance.now();
+let accumulator = 0;
+const FIXED_STEP = 1000 / 60;
+
+function gameLoop(now) {
+  const delta = Math.min(100, now - lastTime);
+  lastTime = now;
+
+  if (game.state === 'PLAYING' && !game.paused) {
+    accumulator += delta;
+    while (accumulator >= FIXED_STEP) {
+      updatePlayer();
+      updateActiveSpell();
+      updateStageDirector();
+      updateEnemies();
+      updateBoss();
+      updateBulletsAndCollisions();
+      updateParticles();
+      accumulator -= FIXED_STEP;
+    }
+    updateUI();
+  }
+
+  render();
+  requestAnimationFrame(gameLoop);
+}
+
+updateKeyBindUI();
+updateUI();
+requestAnimationFrame(gameLoop);
+</script>
+</body>
+</html>
